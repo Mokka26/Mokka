@@ -12,7 +12,7 @@ export type GiftOffer = {
   image: { src: string; alt: string; width: number; height: number };
 };
 
-/** Black Friday 2026: gratis Bambi Mogy Soft slaapset bij elk Bambi-bed. */
+/** Actie (afgelopen): gratis Bambi Mogy Soft slaapset bij elk Bambi-bed. */
 export const BAMBI_SLEEP_SET: GiftOffer = {
   name: "Bambi Mogy Soft slaapset",
   contents: ["dekbed", "2 hoofdkussens", "2 kussenslopen", "matrasbeschermer"],
@@ -25,32 +25,16 @@ export const BAMBI_SLEEP_SET: GiftOffer = {
   },
 };
 
-/** Einde van de Black Friday-actie: 1 december 2026 00:00 Nederlandse tijd. */
-export const BLACK_FRIDAY_ENDS_AT = Date.parse("2026-12-01T00:00:00+01:00");
-
 /**
- * Looptijd van de actieprijzen voor Google Shopping (`sale_price_effective_date`,
- * ISO 8601-interval). Start = de dag dat scripts/black-friday-2026.ts de prijzen zette.
+ * Einde van de slaapsetactie. Gepland t/m 30 november; op verzoek van de
+ * eigenaar op 30 november 2026 vervroegd beëindigd (Black Friday overal weg).
  */
-export const BLACK_FRIDAY_SALE_PERIOD = "2026-11-19T21:30+01:00/2026-11-30T23:59+01:00";
-
-/** Einde van de slaapsetactie: valt samen met Black Friday. */
-export const BAMBI_GIFT_ENDS_AT = BLACK_FRIDAY_ENDS_AT;
+export const BAMBI_GIFT_ENDS_AT = Date.parse("2026-11-30T00:00:00+01:00");
 
 // Product.source (interne leverancierstag) in kleine letters. Alleen Bambi,
 // niet de overige BSS-bedden.
 const BAMBI_SOURCES = new Set(["bambi", "bss bambi"]);
 const GIFT_CATEGORIES = new Set(["bedden"]);
-
-/**
- * Regel in de balk boven de header, zolang de actie loopt (zelfde einde als
- * de slaapset). "Tot 20%": hoogste korting is 20% (hoekbanken, bankstellen,
- * Mumza; zie scripts/black-friday-2026.ts).
- */
-export const BLACK_FRIDAY_BANNER = {
-  long: "Black Friday: tot 20% korting en een gratis slaapset bij Bambi-bedden, t/m 30 november",
-  short: "Black Friday: tot 20% korting, t/m 30 nov.",
-} as const;
 
 export function isGiftActive(now: number = Date.now()): boolean {
   return now < BAMBI_GIFT_ENDS_AT;
