@@ -85,9 +85,30 @@ terug (het echte endpoint antwoordt altijd 2xx).
 
 ## 3. gclid en offline conversies
 
-De checkout slaat `gclid` op de Order op (`?gclid=` of de `_gcl_aw`-cookie).
-Daarmee kun je betaalde orders die de browser niet meldde alsnog aan Google Ads
-geven:
+De checkout slaat `gclid` op de Order op (`?gclid=` of de `_gcl_aw`-cookie,
+die er alleen is na cookie-akkoord). Daarmee geven we betaalde orders die de
+browser niet meldde (bankapp op mobiel, adblocker, tabblad dicht) alsnog aan
+Google Ads.
+
+**Automatisch (ingericht):** `GET /api/ads/conversions` levert een CSV in het
+sjabloon "Conversies van klikken" (`lib/ads-offline-conversions.ts`):
+betaalde orders (`paid`, `partially_refunded`) van de laatste 60 dagen met
+gclid; kolommen gclid, conversienaam `Aankoop (server)`, betaaltijd (UTC),
+totaal incl. btw, `EUR`, bestelnummer als Order ID (Google negeert dubbele
+Order ID's). Geen naam, e-mail of adres. Beveiligd met Basic-auth
+(`ADS_UPLOAD_USER` / `ADS_UPLOAD_PASSWORD`, alleen server, lang en willekeurig);
+zonder die variabelen antwoordt het adres altijd 401. `no-store` + `noindex`.
+
+Inrichting in Google Ads:
+- Conversie-actie **Aankoop (server)**, type "Importeren → Conversies van
+  klikken", categorie Aankoop, telling "Elke", **primair**.
+- De tag-actie **Purchase** op **secundair** (anders telt dezelfde verkoop
+  dubbel: de tag en de upload zijn twee acties).
+- Doelen → Conversies → Uploads → Planningen → bron **HTTPS**, URL
+  `https://mokkahomeinteriors.nl/api/ads/conversions`, gebruikersnaam en
+  wachtwoord = de twee variabelen, frequentie dagelijks.
+
+Handmatig (alleen als terugval):
 
 1. **Google Ads → Doelen → Conversies → Uploads** (of "Importeren" → "Andere
    gegevensbronnen of CRM's" → "Uploaden"). Formaat: CSV/Sheets-sjabloon
