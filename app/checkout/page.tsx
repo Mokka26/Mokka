@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,6 +17,7 @@ import { MobileOrderSummary, OrderSummaryLines } from "./OrderSummary";
 import type { CheckoutMethod } from "@/lib/mollie";
 import { DELIVERY_FLOORS, type DeliveryFloor } from "@/lib/delivery";
 import { trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
+import { loadCheckoutDraft, saveCheckoutDraft, type CheckoutDraft } from "@/lib/checkout-draft";
 
 type Country = "NL" | "BE";
 
@@ -129,7 +130,40 @@ function defaultMethod(list: CheckoutMethod[], country: Country): string {
   return list.find((m) => m.id === preferred)?.id ?? list[0]?.id ?? "";
 }
 
-const NETWORK_FAILED = "Controleer je internetverbinding en probeer het opnieuw. Er is nog niets afgeschreven.";
+/** Geen externe wijzigingen om op te abonneren: alleen server- vs. client-snapshot. */
+const subscribeNothing = () => () => {};
+
+type DeliveryState ={ floor: DeliveryFloor | ""; elevator: "" | "ja" | "nee"; notes: string; assembly: boolean };
+
+function isDeliveryFloor(value: string): value is DeliveryFloor {
+  return (DELIVERY_FLOORS as readonly string[]).includes(value);
+}
+
+/** Bewaard concept terugzetten over de beginwaarden; onbekende waarden negeren. */
+function applyDraft(draft: CheckoutDraft, form: FormFields, delivery: DeliveryState): { form: FormFields; delivery: DeliveryState } {
+  const nextForm: FormFields = { ...form };
+  for (const name of FIELD_ORDER) {
+    const v = draft.form[name];
+    if (v === undefined) continue;
+    if (name === "country") {
+      if (v === "NL" || v === "BE") nextForm.country = v;
+      continue;
+    }
+    nextForm[name] = v;
+  }
+  const d = draft.delivery;
+  return {
+    form: nextForm,
+    delivery: {
+      floor: d.floor !== undefined && isDeliveryFloor(d.floor) ? d.floor : delivery.floor,
+      elevator: d.elevator === "ja" || d.elevator === "nee" ? d.elevator : delivery.elevator,
+      notes: d.notes ?? delivery.notes,
+      assembly: d.assembly ?? delivery.assembly,
+    },
+  };
+}
+
+const NETWORK_FAILED ="Controleer je internetverbinding en probeer het opnieuw. Er is nog niets afgeschreven.";
 
 export default function CheckoutPage() {
   const { items, totalPrice } = useCart();
@@ -141,12 +175,35 @@ export default function CheckoutPage() {
     firstName: "", lastName: "", email: "", phone: "", address: "", houseNumber: "", zipCode: "", city: "", country: "NL",
   });
   // Bezorgvragen (optioneel): helpen de bezorgers bij grote meubels.
-  const [delivery, setDelivery] = useState<{ floor: DeliveryFloor | ""; elevator: "" | "ja" | "nee"; notes: string; assembly: boolean }>({
+  const [delivery, setDelivery] = useState<DeliveryState>({
     floor: "",
     elevator: "",
     notes: "",
     assembly: false,
   });
+
+  // Ingevulde velden bewaren in sessionStorage (lib/checkout-draft.ts) en bij
+  // terugkeer (bv. "Opnieuw proberen" na een afgebroken betaling) terugzetten.
+  // Pas ná hydration lezen (`hydrated` is false op de server en tijdens de
+  // hydration-render), anders een mismatch met de lege server-render. Het
+  // terugzetten gebeurt één keer tijdens het renderen (state bijstellen i.p.v.
+  // een effect); opslaan pas daarna, anders overschrijft de eerste (lege)
+  // render het bewaarde concept.
+  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  if (hydrated && !draftLoaded) {
+    setDraftLoaded(true);
+    const draft = loadCheckoutDraft();
+    if (draft) {
+      const restored = applyDraft(draft, form, delivery);
+      setForm(restored.form);
+      setDelivery(restored.delivery);
+    }
+  }
+  useEffect(() => {
+    if (!draftLoaded) return;
+    saveCheckoutDraft({ form, delivery });
+  }, [draftLoaded, form, delivery]);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const [showSummary, setShowSummary] = useState(false);

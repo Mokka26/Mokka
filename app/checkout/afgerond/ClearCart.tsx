@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { clearCart } from "@/context/CartContext";
+import { clearCheckoutDraft } from "@/lib/checkout-draft";
 
 // Leegt de winkelwagen één keer per geslaagde bestelling. De bedankpagina
 // kan later opnieuw geopend worden (terug-knop, bladwijzer, refresh) terwijl
@@ -21,6 +22,8 @@ function orderKeyFromUrl(): string | null {
 
 export default function ClearCart({ orderNumber }: { orderNumber?: string }) {
   useEffect(() => {
+    // Betaald: het bewaarde checkoutformulier (sessionStorage) is niet meer nodig.
+    clearCheckoutDraft();
     const key = orderNumber ?? orderKeyFromUrl();
     if (!key) {
       clearCart();
