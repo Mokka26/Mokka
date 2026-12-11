@@ -41,6 +41,8 @@ export const businessInfo = {
     city: "Den Haag",
     country: "NL",
     countryName: "Nederland",
+    // Coördinaten van Dynamostraat 5 volgens PDOK Locatieserver (BAG), opgevraagd 2026-12-11.
+    geo: { lat: 52.05962, lng: 4.30558 },
   },
 
   kvk: "71130713" as string | null,

@@ -383,8 +383,9 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
   if (kvk) schema.identifier = { "@type": "PropertyValue", propertyID: "KvK", value: kvk };
   const hours = buildOpeningHours();
   if (hours.length > 0) schema.openingHoursSpecification = hours;
-  // `geo` bewust weggelaten: lib/business-info.ts heeft (nog) geen
-  // coördinaten. Voeg ze daar toe en zet hier GeoCoordinates zodra bevestigd.
+  // Coördinaten uit lib/business-info (PDOK/BAG): helpt Google Maps en lokaal zoeken.
+  schema.geo = { "@type": "GeoCoordinates", latitude: address.geo.lat, longitude: address.geo.lng };
+  schema.hasMap = `https://www.google.com/maps/search/?api=1&query=${address.geo.lat},${address.geo.lng}`;
   if (socials.length > 0) schema.sameAs = socials.map((s) => s.url);
   return schema;
 }
