@@ -3,7 +3,7 @@ import { asPrismaMock, createTxMock, useTransaction } from "@/__tests__/helpers/
 import { makeOrder, makeOrderItem } from "@/__tests__/helpers/fixtures";
 import { prisma } from "@/lib/prisma";
 import { getMollie, isMollieNotFound } from "@/lib/mollie";
-import { sendOrderConfirmation } from "@/lib/email";
+import { sendOrderConfirmation, sendPaymentNotCompleted } from "@/lib/email";
 import { captureError, captureWarning } from "@/lib/sentry";
 import { revalidateProduct } from "@/lib/revalidate";
 import { queueServerPurchase } from "@/lib/analytics-server";
@@ -38,7 +38,7 @@ jest.mock("@/lib/prisma", () => ({
     .createPrismaMock(),
 }));
 jest.mock("@/lib/mollie", () => ({ getMollie: jest.fn(), isMollieNotFound: jest.fn(() => false) }));
-jest.mock("@/lib/email", () => ({ sendOrderConfirmation: jest.fn() }));
+jest.mock("@/lib/email", () => ({ sendOrderConfirmation: jest.fn(), sendPaymentNotCompleted: jest.fn() }));
 jest.mock("@/lib/sentry", () => ({ captureError: jest.fn(), captureWarning: jest.fn() }));
 jest.mock("@/lib/revalidate", () => ({ revalidateProduct: jest.fn() }));
 jest.mock("@/lib/analytics-server", () => ({ queueServerPurchase: jest.fn() }));
@@ -279,17 +279,96 @@ describe("lib/order-sync · syncOrderByPaymentId", () => {
     ["failed", "failed"],
     ["canceled", "canceled"],
     ["expired", "expired"],
-    ["pending", "open"],
-  ])("zet Mollie-status %p conditioneel om naar %p zonder voorraad of mail", async (mollieStatus, expected) => {
+  ])("zet Mollie-status %p vanuit open strikt conditioneel om naar %p, zonder voorraad of bevestiging", async (mollieStatus, expected) => {
     mockPayment({ status: mollieStatus });
-    db.order.findUnique.mockResolvedValue(makeOrder({ status: expected === "open" ? "failed" : "open" }));
+    db.order.findUnique.mockResolvedValue(makeOrder({ status: "open" }));
+    db.order.count.mockResolvedValue(0);
     expect(await syncOrderByPaymentId("tr_test123")).toBe(expected);
     expect(db.order.updateMany).toHaveBeenCalledWith({
-      where: { id: "order_1", status: { not: "paid" } },
+      where: { id: "order_1", status: "open" },
       data: { status: expected },
     });
     expect(db.$transaction).not.toHaveBeenCalled();
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("zet een niet-open, niet-betaalde order conditioneel om (nooit over 'paid' heen)", async () => {
+    mockPayment({ status: "pending" });
+    db.order.findUnique.mockResolvedValue(makeOrder({ status: "failed" }));
+    expect(await syncOrderByPaymentId("tr_test123")).toBe("open");
+    expect(db.order.updateMany).toHaveBeenCalledWith({
+      where: { id: "order_1", status: { not: "paid" } },
+      data: { status: "open" },
+    });
+    expect(sendPaymentNotCompleted).not.toHaveBeenCalled();
+  });
+
+  describe("mail 'Je betaling is niet afgerond'", () => {
+    const notCompleted = jest.mocked(sendPaymentNotCompleted);
+
+    beforeEach(() => {
+      notCompleted.mockResolvedValue(true);
+      db.order.count.mockResolvedValue(0);
+    });
+
+    it.each(["failed", "canceled", "expired"] as const)("stuurt hem één keer bij de overgang open → %p", async (status) => {
+      mockPayment({ status });
+      const order = makeOrder({ status: "open" });
+      db.order.findUnique.mockResolvedValue(order);
+      expect(await syncOrderByPaymentId("tr_test123")).toBe(status);
+      expect(notCompleted).toHaveBeenCalledTimes(1);
+      expect(notCompleted).toHaveBeenCalledWith(expect.objectContaining({ id: "order_1", email: "jan@example.com" }), status);
+      // Nieuwere betaalde of lopende order van hetzelfde e-mailadres? Dan niet.
+      expect(db.order.count).toHaveBeenCalledWith({
+        where: {
+          email: "jan@example.com",
+          id: { not: "order_1" },
+          createdAt: { gt: order.createdAt },
+          status: { in: expect.arrayContaining(["open", "paid", "partially_refunded", "refunded"]) },
+        },
+      });
+    });
+
+    it("stuurt niets als een andere aanroep de overgang al deed (count 0)", async () => {
+      mockPayment({ status: "canceled" });
+      db.order.findUnique.mockResolvedValue(makeOrder({ status: "open" }));
+      db.order.updateMany.mockResolvedValue({ count: 0 });
+      expect(await syncOrderByPaymentId("tr_test123")).toBe("canceled");
+      expect(notCompleted).not.toHaveBeenCalled();
+    });
+
+    it("stuurt niets als de order al niet-open was (bv. failed → expired)", async () => {
+      mockPayment({ status: "expired" });
+      db.order.findUnique.mockResolvedValue(makeOrder({ status: "failed" }));
+      expect(await syncOrderByPaymentId("tr_test123")).toBe("expired");
+      expect(notCompleted).not.toHaveBeenCalled();
+    });
+
+    it("stuurt niets als dezelfde klant intussen een nieuwere betaalde of lopende order heeft", async () => {
+      mockPayment({ status: "expired" });
+      db.order.findUnique.mockResolvedValue(makeOrder({ status: "open" }));
+      db.order.count.mockResolvedValue(1);
+      expect(await syncOrderByPaymentId("tr_test123")).toBe("expired");
+      expect(notCompleted).not.toHaveBeenCalled();
+    });
+
+    it("stuurt niets bij 'paid' of 'review'", async () => {
+      mockPayment();
+      db.order.findUnique.mockResolvedValue(makeOrder({ status: "open" }));
+      expect(await syncOrderByPaymentId("tr_test123")).toBe("paid");
+      mockPayment({ amount: { value: "1.00", currency: "EUR" } });
+      db.order.findUnique.mockResolvedValue(makeOrder({ status: "open" }));
+      expect(await syncOrderByPaymentId("tr_test123")).toBe("review");
+      expect(notCompleted).not.toHaveBeenCalled();
+    });
+
+    it("laat een mailfout de sync niet breken", async () => {
+      mockPayment({ status: "failed" });
+      db.order.findUnique.mockResolvedValue(makeOrder({ status: "open" }));
+      notCompleted.mockRejectedValue(new Error("SMTP down"));
+      expect(await syncOrderByPaymentId("tr_test123")).toBe("failed");
+      expect(captureError).toHaveBeenCalledWith(expect.any(Error), expect.objectContaining({ scope: "paymentNotCompletedMail" }));
+    });
   });
 
   it("laat een mailfout de sync niet breken en geeft de claim op confirmationSentAt weer vrij", async () => {

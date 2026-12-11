@@ -31,6 +31,7 @@ export type PrismaMock = {
     update: jest.Mock;
     updateMany: jest.Mock;
     delete: jest.Mock;
+    count: jest.Mock;
   };
   orderItem: { count: jest.Mock };
   deletedImage: { findUnique: jest.Mock; findMany: jest.Mock; create: jest.Mock; delete: jest.Mock; deleteMany: jest.Mock };
@@ -69,6 +70,7 @@ export function createPrismaMock(): PrismaMock {
       update: jest.fn(),
       updateMany: jest.fn(),
       delete: jest.fn(),
+      count: jest.fn(),
     },
     orderItem: { count: jest.fn() },
     deletedImage: { findUnique: jest.fn(), findMany: jest.fn(), create: jest.fn(), delete: jest.fn(), deleteMany: jest.fn() },

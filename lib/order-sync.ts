@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getMollie, isMollieNotFound } from "@/lib/mollie";
-import { sendOrderConfirmation } from "@/lib/email";
+import { sendOrderConfirmation, sendPaymentNotCompleted, type PaymentNotCompletedReason } from "@/lib/email";
 import { captureError, captureWarning } from "@/lib/sentry";
 import { revalidateProduct } from "@/lib/revalidate";
 import { queueServerPurchase } from "@/lib/analytics-server";
@@ -142,9 +142,19 @@ export async function syncOrderByPaymentId(paymentId: string, opts: SyncOptions 
   if (order.status === next) return next;
 
   if (next !== "paid") {
-    // Niet-betaalde overgangen (failed/canceled/expired) hebben geen eenmalig
-    // neveneffect → een conditionele set (nooit over 'paid' heen) is idempotent.
-    await prisma.order.updateMany({ where: { id: order.id, status: { not: "paid" } }, data: { status: next } });
+    // Niet-betaalde overgangen: een conditionele set (nooit over 'paid' heen)
+    // is idempotent. Vanuit 'open' is de conditie strikt 'open': webhook,
+    // retourpagina en cron kunnen tegelijk syncen en alleen de aanroep die de
+    // order echt van open naar failed/canceled/expired zet (count === 1)
+    // stuurt de mail "Je betaling is niet afgerond" — precies één keer.
+    const fromOpen = order.status === "open";
+    const res = await prisma.order.updateMany({
+      where: { id: order.id, status: fromOpen ? "open" : { not: "paid" } },
+      data: { status: next },
+    });
+    if (fromOpen && res.count === 1 && isNotCompleted(next)) {
+      await notifyPaymentNotCompleted(order, next);
+    }
     return next;
   }
 
@@ -231,6 +241,33 @@ export async function syncOrderByPaymentId(paymentId: string, opts: SyncOptions 
     return refund;
   }
   return "paid";
+}
+
+function isNotCompleted(status: OrderStatus): status is PaymentNotCompletedReason {
+  return status === "failed" || status === "canceled" || status === "expired";
+}
+
+/**
+ * Mail "Je betaling is niet afgerond" — best-effort, gooit nooit (de webhook
+ * moet gewoon 200 geven; een mislukte mail wordt niet opnieuw geprobeerd).
+ * Niet sturen als dezelfde klant intussen al een nieuwere order heeft die
+ * betaald is of nog loopt: dan is de mail achterhaald of verwarrend.
+ */
+async function notifyPaymentNotCompleted(order: OrderWithItems, reason: PaymentNotCompletedReason): Promise<void> {
+  try {
+    const newer = await prisma.order.count({
+      where: {
+        email: order.email,
+        id: { not: order.id },
+        createdAt: { gt: order.createdAt },
+        status: { in: ["open", ...Array.from(PAID_LIKE)] },
+      },
+    });
+    if (newer > 0) return;
+    await sendPaymentNotCompleted(order, reason);
+  } catch (e) {
+    captureError(e, { scope: "paymentNotCompletedMail", orderNumber: order.orderNumber });
+  }
 }
 
 function paidRecently(paidAt: Date | null, now = Date.now()): boolean {

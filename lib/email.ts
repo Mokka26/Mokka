@@ -408,6 +408,72 @@ export async function sendShippingConfirmation(order: ShippingMailData): Promise
   });
 }
 
+export type PaymentNotCompletedReason = "failed" | "canceled" | "expired";
+
+const NOT_COMPLETED_REASON: Record<PaymentNotCompletedReason, string> = {
+  canceled: "De betaling is afgebroken",
+  expired: "De betaling is niet op tijd afgerond",
+  failed: "De betaling is niet gelukt",
+};
+
+/**
+ * Inhoud van de mail "Je betaling is niet afgerond" (los van het versturen,
+ * zodat de tekst testbaar is). Transactioneel en kort: wat er gebeurde, wat
+ * er in de bestelling zat, een weg terug naar afrekenen en hoe je ons bereikt.
+ * Bewust zonder tijdsdruk of "je winkelwagen verloopt".
+ */
+export function paymentNotCompletedMail(
+  order: OrderMailData,
+  reason: PaymentNotCompletedReason,
+): { subject: string; text: string; html: string } {
+  const checkoutUrl = `${businessInfo.siteUrl.replace(/\/$/, "")}/checkout`;
+  const what = `${NOT_COMPLETED_REASON[reason]}, dus je bestelling is nog niet geplaatst. Er is niets afgeschreven.`;
+  const again = "Wil je toch bestellen? Via de link hieronder ga je terug naar afrekenen; je winkelwagen staat daar nog klaar op het apparaat waarop je bestelde.";
+  const help = `Lukt het niet, wil je een andere betaalmethode of heb je een vraag? Mail naar ${businessInfo.contact.email}${phoneLine}, dan helpen we je graag verder.`;
+
+  const text = [
+    `Beste ${order.firstName},`,
+    ``,
+    what,
+    ``,
+    `Dit had je gekozen (kenmerk ${order.orderNumber}):`,
+    orderLinesText(order),
+    ``,
+    `Verzending: ${order.shipping === 0 ? "Gratis" : eur(order.shipping)}`,
+    `Totaal (${shippingInfo.vatLabelShort}): ${eur(order.total)}`,
+    ``,
+    again,
+    checkoutUrl,
+    ``,
+    help,
+    ``,
+    `Hartelijke groet,`,
+    businessInfo.name,
+  ].join("\n");
+
+  const html = layout("Je betaling is niet afgerond", [
+    h1("Je betaling is niet afgerond"),
+    p(`Beste ${escapeHtml(order.firstName)},`),
+    p(escapeHtml(what)),
+    p(`Dit had je gekozen (kenmerk <strong style="color:#14110D;">${escapeHtml(order.orderNumber)}</strong>):`),
+    orderLinesHtml(order),
+    p(escapeHtml(again)),
+    button(checkoutUrl, "Terug naar afrekenen"),
+    p(
+      `Lukt het niet, wil je een andere betaalmethode of heb je een vraag? Mail naar <a href="mailto:${businessInfo.contact.email}" style="color:#14110D;">${escapeHtml(businessInfo.contact.email)}</a>${escapeHtml(phoneLine)}, dan helpen we je graag verder.`,
+    ),
+    p(`Hartelijke groet,<br>${escapeHtml(businessInfo.name)}`),
+  ].join(""));
+
+  return { subject: `Je betaling is niet afgerond — ${businessInfo.name}`, text, html };
+}
+
+/** Verstuurt "Je betaling is niet afgerond". Retourneert true bij succes, nooit een throw. */
+export async function sendPaymentNotCompleted(order: OrderMailData, reason: PaymentNotCompletedReason): Promise<boolean> {
+  const { subject, text, html } = paymentNotCompletedMail(order, reason);
+  return sendMail({ to: order.email, subject, text, html });
+}
+
 /** Double opt-in: bevestigingslink voor de nieuwsbrief. */
 export async function sendNewsletterConfirmation(email: string, confirmUrl: string): Promise<boolean> {
   const text = [
