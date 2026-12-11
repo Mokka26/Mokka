@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ShoppingBag } from "lucide-react";
-import { trackBeginCheckout, trackViewCart } from "@/lib/analytics";
+import { trackViewCart } from "@/lib/analytics";
 import { useCart } from "@/context/CartContext";
 import { frameMode, parseImages } from "@/lib/imageHelpers";
 import { cldOptimize } from "@/lib/cloudinary-url";
@@ -113,12 +113,10 @@ export default function CartDrawer({ open, onClose }: Props) {
             </div>
 
             <div className="space-y-3 pt-1">
+              {/* begin_checkout vuurt op de checkoutpagina zelf (dekt ook directe bezoeken); hier niet nogmaals. */}
               <Link
                 href="/checkout"
-                onClick={() => {
-                  trackBeginCheckout(items, totalPrice);
-                  onClose();
-                }}
+                onClick={onClose}
                 className="btn-primary w-full text-center block"
               >
                 Afrekenen

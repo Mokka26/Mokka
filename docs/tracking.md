@@ -27,8 +27,8 @@ Vercel staan en de stappen in Google Ads/GA4 (§5) zijn gedaan. Rapportage
 | `lib/analytics.ts` | Client-helpers: `applyConsent`, `trackViewItem`, `trackAddToCart`, `trackViewCart`, `trackBeginCheckout`, `trackAddShippingInfo`, `trackAddPaymentInfo`, `setUserData`, `trackPurchase`. No-op zonder gtag, gooien nooit. |
 | `components/CookieBanner.tsx` | Roept `applyConsent(keuze)` aan → `gtag('consent','update', …)`. |
 | `app/products/[slug]/ProductDetailClient.tsx` | `view_item` bij mount, `add_to_cart` in de koopknop (regelprijs incl. maat/opties, `item_variant`). |
-| `components/CartDrawer.tsx` | `view_cart` bij openen, `begin_checkout` op "Afrekenen". |
-| `app/checkout/page.tsx` | `begin_checkout` zodra de wagen geladen is; `add_shipping_info` (`shipping_tier` gratis/standaard) + `add_payment_info` (`payment_type` = Mollie-methode) bij een geldige submit. |
+| `components/CartDrawer.tsx` | `view_cart` bij openen (geen `begin_checkout`: dat vuurt alleen op de checkoutpagina, anders telt het dubbel). |
+| `app/checkout/page.tsx` | `begin_checkout` zodra de wagen geladen is (één keer per paginabezoek, ook bij directe bezoeken); `add_shipping_info` (`shipping_tier` gratis/standaard) + `add_payment_info` (`payment_type` = Mollie-methode) bij een geldige submit. |
 | `app/checkout/afgerond/page.tsx` + `PurchaseConversion.tsx` | Bij status `paid` en vertrouwde token: Enhanced Conversions `user_data` (alleen bij akkoord), dan GA4 `purchase` + Ads `conversion`. Eén keer per bestelnummer (localStorage). |
 | `lib/analytics-server.ts` + `lib/order-sync.ts` | Server-side purchase via Measurement Protocol, in het codepad dat de order naar `paid` claimt (zelfde moment als de bevestigingsmail), via `after()` na de response. |
 
