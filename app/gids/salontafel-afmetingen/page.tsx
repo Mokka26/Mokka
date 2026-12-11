@@ -28,6 +28,10 @@ export const metadata: Metadata = {
 
 const faq = [
   {
+    q: "Hoe hoog is een salontafel?",
+    a: `De meeste salontafels zijn 35 tot 45 cm hoog. Kies een hoogte die gelijk is aan de zithoogte van je bank (meestal ${cmRange(G.sofaSeatHeightCm)}) of een paar centimeter lager; bij een lage loungebank past een tafel van 30 tot 38 cm.`,
+  },
+  {
     q: "Welke maat salontafel past bij een bank van 240 cm?",
     a: `Neem ongeveer ${G.coffeeTableRatio} van de zitlengte: bij 240 cm komt dat op een tafel van 140 tot 160 cm lang. Houd daarnaast ${cmRange(G.sofaToCoffeeTableCm)} ruimte tussen bank en tafel.`,
   },
@@ -49,12 +53,39 @@ export default function SalontafelAfmetingenPage() {
       faq={faq}
       productsHeading="Salontafels uit de collectie"
     >
-      <ContentSection heading="Hoogte: ongeveer de zithoogte van de bank">
+      <ContentSection heading="Salontafel afmetingen in één tabel">
         <p>
-          Een algemeen aanvaarde vuistregel is dat het tafelblad <strong>op dezelfde hoogte ligt als de zitting van de bank, of iets lager</strong>. De meeste banken hebben een zithoogte van {cmRange(G.sofaSeatHeightCm)}; een salontafel van 35 tot 45 cm hoog past daar goed bij. Je pakt dan een kop koffie zonder te bukken of te reiken, en de tafel oogt in verhouding met de bank.
+          De belangrijkste maten op een rij. Hieronder lees je per maat hoe je die voor jouw bank uitrekent.
         </p>
+        <ContentTable
+          caption="Richtlijn: gangbare salontafel afmetingen ten opzichte van de bank."
+          head={["Maat", "Vuistregel"]}
+          rows={[
+            ["Hoogte salontafel", "35 tot 45 cm, gelijk aan of iets lager dan de zitting"],
+            ["Zithoogte bank (ter vergelijking)", cmRange(G.sofaSeatHeightCm)],
+            ["Afstand tussen bank en tafel", cmRange(G.sofaToCoffeeTableCm)],
+            ["Lengte salontafel", `ongeveer ${G.coffeeTableRatio} van de zitlengte van de bank`],
+            ["Loopruimte aan de kant van een looproute", `${G.sofaWalkwayCm} cm`],
+            ["Hoogte bijzettafel naast de bank", "45 tot 60 cm, rond de armleuning"],
+          ]}
+        />
+      </ContentSection>
+
+      <ContentSection heading="Hoe hoog is een salontafel?">
         <p>
-          Heb je een lage loungebank van 38 cm, kies dan ook een lage tafel van 30 tot 38 cm. Bij een hoge bank van 48 cm mag de tafel 45 cm zijn. Een tafel die hoger is dan de zitting zit in de weg bij het gaan zitten en maakt de zithoek visueel zwaar.
+          De meeste salontafels zijn <strong>35 tot 45 cm hoog</strong>. Een algemeen aanvaarde vuistregel is dat het tafelblad op dezelfde hoogte ligt als de zitting van de bank, of iets lager. De meeste banken hebben een zithoogte van {cmRange(G.sofaSeatHeightCm)}, dus een salontafel van 35 tot 45 cm past daar goed bij. Je pakt dan een kop koffie zonder te bukken of te reiken, en de tafel oogt in verhouding met de bank.
+        </p>
+        <ContentTable
+          caption="Richtlijn: hoogte van de salontafel bij de zithoogte van je bank."
+          head={["Zithoogte bank", "Hoogte salontafel"]}
+          rows={[
+            ["Lage loungebank, 36 - 40 cm", "30 - 38 cm"],
+            ["Gangbare bank, 40 - 45 cm", "35 - 45 cm"],
+            ["Hoge bank, 46 - 48 cm", "40 - 45 cm"],
+          ]}
+        />
+        <p>
+          Meet de zithoogte van de vloer tot de bovenkant van de zitting, met het kussen erop. Een tafel die hoger is dan de zitting zit in de weg bij het gaan zitten en maakt de zithoek visueel zwaar. Eet of werk je regelmatig aan de salontafel, dan is een tafel aan de bovenkant van de marge prettiger dan een heel lage.
         </p>
       </ContentSection>
 
@@ -119,7 +150,7 @@ export default function SalontafelAfmetingenPage() {
 
       <ContentSummary
         items={[
-          `Bladhoogte ongeveer gelijk aan de zithoogte van de bank (${cmRange(G.sofaSeatHeightCm)}) of iets lager.`,
+          `Een salontafel is meestal 35 tot 45 cm hoog: gelijk aan de zithoogte van de bank (${cmRange(G.sofaSeatHeightCm)}) of iets lager.`,
           `Houd ${cmRange(G.sofaToCoffeeTableCm)} tussen bank en tafel; ${G.sofaWalkwayCm} cm aan de kant van een looproute.`,
           `Tafellengte ongeveer ${G.coffeeTableRatio} van de zitlengte: bij een bank van 240 cm een tafel van 150 tot 160 cm.`,
           "Rond of ovaal in kleine ruimtes en bij een hoekbank; rechthoekig bij een rechte bank in een lange kamer.",

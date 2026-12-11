@@ -28,15 +28,15 @@ export const GIDS_PATH = "/gids";
 export const GUIDES: ReadonlyArray<Guide> = [
   {
     slug: "eettafel-maat-kiezen",
-    title: "Welke maat eettafel heb je nodig?",
-    metaTitle: "Eettafel kiezen: de juiste maat per persoon",
+    title: "Eettafel afmetingen: maat, hoogte en ruimte rondom",
+    metaTitle: "Eettafel afmetingen: hoogte en maat per persoon",
     description:
-      "Reken 60 cm per zitplaats en 70 tot 80 cm loopruimte rond de tafel. Tabel van personen naar tafellengte, rond of rechthoekig en wanneer uitschuifbaar handig is.",
-    teaser: "Hoeveel ruimte per persoon, welke lengte bij vier, zes of acht stoelen, en rond of rechthoekig.",
+      "Eettafel afmetingen met tabellen: hoogte 75 tot 78 cm, 60 cm per persoon, 160 tot 180 cm voor zes personen en 70 tot 100 cm ruimte tussen tafel en muur.",
+    teaser: "Hoe hoog een eettafel is, welke lengte bij vier, zes of acht personen en hoeveel ruimte je tot de muur nodig hebt.",
     categories: ["eettafels", "eetkamerstoelen"],
     productCategories: ["eettafels"],
     datePublished: "2026-10-12",
-    dateModified: "2026-10-12",
+    dateModified: "2026-12-11",
   },
   {
     slug: "hoekbank-kiezen",
@@ -52,27 +52,27 @@ export const GUIDES: ReadonlyArray<Guide> = [
   },
   {
     slug: "bed-en-matras-kiezen",
-    title: "Bed en matras kiezen: maten en keuzes",
-    metaTitle: "Bed en matras kiezen: maten en bedlengte",
+    title: "Matras afmetingen en bedmaten: welke maat kies je?",
+    metaTitle: "Matras afmetingen en bedmaten op een rij",
     description:
-      "Matrasmaten van 90 x 200 tot 180 x 200 cm, bedlengte als lichaamslengte plus 20 cm, boxspring of bedframe en hoeveel ruimte nachtkastjes vragen. Met tabel.",
-    teaser: "Matrasmaten, de juiste bedlengte, boxspring of bedframe en ruimte voor nachtkastjes.",
+      "Alle standaard matrasmaten in een tabel: 80, 90, 120, 140, 160, 180 en 200 x 200 cm, lengtes van 210 en 220 cm, de juiste bedlengte en ruimte in de slaapkamer.",
+    teaser: "Alle standaard matrasmaten, de juiste bedlengte, boxspring of bedframe en ruimte voor nachtkastjes.",
     categories: ["bedden", "matrassen"],
     productCategories: ["bedden"],
     datePublished: "2026-10-12",
-    dateModified: "2026-10-12",
+    dateModified: "2026-12-11",
   },
   {
     slug: "salontafel-afmetingen",
     title: "Salontafel afmetingen: hoogte, lengte en afstand",
     metaTitle: "Salontafel afmetingen: hoogte, lengte, afstand",
     description:
-      "Vuistregels salontafel: bladhoogte rond de zithoogte van de bank, 40 tot 45 cm afstand tot de bank, lengte twee derde van de bank, rond bij weinig ruimte.",
+      "Hoe hoog is een salontafel? Meestal 35 tot 45 cm, gelijk aan of net onder de zitting. Plus 40 tot 45 cm afstand tot de bank en twee derde van de banklengte.",
     teaser: "Hoe hoog, hoe lang en hoe ver van de bank, en wanneer een ronde tafel beter werkt.",
     categories: ["salontafels", "bijzettafels"],
     productCategories: ["salontafels"],
     datePublished: "2026-10-12",
-    dateModified: "2026-10-12",
+    dateModified: "2026-12-11",
   },
 ];
 

@@ -39,13 +39,21 @@ const faq = [
     q: "Welke ruimte heb ik nodig voor een ronde tafel van 120 cm?",
     a: "Een ronde tafel van 120 cm doorsnede is geschikt voor vier tot vijf personen. Met 75 cm loopruimte rondom heb je een ruimte van ongeveer 2,7 x 2,7 m nodig.",
   },
+  {
+    q: "Welke afmeting heeft een tafel voor 6 personen?",
+    a: `Een rechthoekige tafel van 160 tot 180 cm lang en 90 tot 100 cm breed, of een ronde tafel van ongeveer 140 cm doorsnede. Met ${cmRange(G.tableClearanceCm)} ruimte rondom vraagt een rechthoekige tafel voor zes ongeveer 3,2 x 2,6 m vrije vloer.`,
+  },
+  {
+    q: "Hoeveel ruimte moet er tussen de eettafel en de muur?",
+    a: `Minstens ${cmRange(G.tableClearanceCm)} van de tafelrand tot de muur of kast, zodat je een stoel naar achteren kunt schuiven en kunt opstaan. Moet er iemand achter de stoelen langs kunnen lopen, houd dan ${cmRange(G.walkwayCm)} aan.`,
+  },
 ];
 
 export default function EettafelMaatKiezenPage() {
   return (
     <GuideShell
       guide={guide}
-      intro={`Een eettafel kies je op het aantal mensen dat er dagelijks aan zit én op de ruimte eromheen. Met twee vuistregels, ${G.seatWidthCm} cm per zitplaats en ${cmRange(G.tableClearanceCm)} loopruimte rond de tafel, reken je in een paar minuten uit welke maat bij je eetkamer past.`}
+      intro={`Een eettafel kies je op het aantal mensen dat er dagelijks aan zit én op de ruimte eromheen. Met twee vuistregels, ${G.seatWidthCm} cm per zitplaats en ${cmRange(G.tableClearanceCm)} loopruimte rond de tafel, reken je in een paar minuten uit welke maat bij je eetkamer past. Hieronder vind je ook de gangbare hoogte van tafel en stoel en de afmetingen voor vier, zes en acht personen.`}
       faq={faq}
       productsHeading="Eettafels uit de collectie"
     >
@@ -58,18 +66,28 @@ export default function EettafelMaatKiezenPage() {
         </p>
       </ContentSection>
 
-      <ContentSection heading={`Vuistregel 2: ${cmRange(G.tableClearanceCm)} loopruimte rondom`}>
+      <ContentSection heading="Hoeveel ruimte heb je nodig rond een eettafel?">
         <p>
-          Minstens zo belangrijk is de ruimte rond de tafel. Om een stoel naar achteren te schuiven en op te staan heb je <strong>{cmRange(G.tableClearanceCm)}</strong> nodig, gemeten vanaf de tafelrand tot de muur of het volgende meubel. Loopt er een route langs de tafel, bijvoorbeeld van de keuken naar de woonkamer, houd dan aan die kant {cmRange(G.walkwayCm)} aan zodat iemand achter de stoelen langs kan terwijl er mensen zitten.
+          Minstens zo belangrijk als de tafel zelf is de ruimte eromheen. Om een stoel naar achteren te schuiven en op te staan heb je <strong>{cmRange(G.tableClearanceCm)}</strong> nodig, gemeten vanaf de tafelrand tot de muur of het volgende meubel. Loopt er een route langs de tafel, bijvoorbeeld van de keuken naar de woonkamer, houd dan aan die kant {cmRange(G.walkwayCm)} aan zodat iemand achter de stoelen langs kan terwijl er mensen zitten.
         </p>
+        <ContentTable
+          caption="Richtlijn: ruimte tussen de tafelrand en de muur of een meubel."
+          head={["Situatie", "Ruimte vanaf de tafelrand"]}
+          rows={[
+            ["Muur of raam achter de stoelen, niemand loopt erlangs", cmRange(G.tableClearanceCm)],
+            ["Looproute achter de stoelen", cmRange(G.walkwayCm)],
+            ["Kast of dressoir achter de stoelen", `${cmRange(G.walkwayCm)}, zodat een deur of lade open kan`],
+            ["Kopse kant zonder stoel", "ca. 60 cm om erlangs te lopen"],
+          ]}
+        />
         <p>
           Een rekenvoorbeeld: een tafel van 200 x 100 cm met 80 cm rondom vraagt een vrije ruimte van 3,6 x 2,6 m. Is je eetkamer 3 m breed, dan past die tafel dus alleen in de lengte van de ruimte, niet dwars.
         </p>
       </ContentSection>
 
-      <ContentSection heading="Van personen naar tafellengte">
+      <ContentSection heading="Eettafel afmetingen per aantal personen">
         <p>
-          Met beide vuistregels kom je op onderstaande tabel. De lengtes gaan uit van een rechthoekige tafel van 90 tot 100 cm breed, met zitplaatsen aan de lange zijden.
+          Met {G.seatWidthCm} cm per zitplaats en {cmRange(G.tableClearanceCm)} ruimte rondom kom je op onderstaande tabel. De lengtes gaan uit van een rechthoekige tafel van 90 tot 100 cm breed, met zitplaatsen aan de lange zijden.
         </p>
         <ContentTable
           caption={`Richtlijn: tafellengte per aantal personen, met ${G.seatWidthCm} cm per zitplaats en ${cmRange(G.tableClearanceCm)} loopruimte.`}
@@ -86,13 +104,32 @@ export default function EettafelMaatKiezenPage() {
         </p>
       </ContentSection>
 
+      <ContentSection heading="Welke afmeting heeft een tafel voor 6 personen?">
+        <p>
+          Voor zes personen is een rechthoekige tafel van <strong>160 tot 180 cm lang en 90 tot 100 cm breed</strong> de gangbare maat: drie stoelen per lange zijde, met {G.seatWidthCm} cm per persoon. Bij 160 cm zit je gezellig dicht bij elkaar, bij 180 cm zit iedereen ruimer en is er plek voor een schaal in het midden. Wil je af en toe ook iemand aan de kopse kanten kwijt, kies dan 180 cm of langer.
+        </p>
+        <p>
+          Liever rond? Dan is een tafel van ongeveer 140 cm doorsnede geschikt voor zes. Een ovale tafel voor zes is meestal 180 tot 200 cm lang. Reken voor een rechthoekige tafel voor zes, met {cmRange(G.tableClearanceCm)} ruimte rondom, op een vrije vloer van ongeveer 3,2 x 2,6 m.
+        </p>
+      </ContentSection>
+
       <ContentSection heading="Rond of rechthoekig?">
         <p>
           Een <strong>rechthoekige tafel</strong> benut de ruimte het efficiëntst en past goed in een langwerpige eetkamer of tegen een wand. Je kunt er het grootste aantal mensen aan kwijt per vierkante meter vloer.
         </p>
         <p>
-          Een <strong>ronde tafel</strong> werkt prettig in een vierkante ruimte en bij vier tot zes personen: iedereen zit even ver van elkaar en je kijkt elkaar aan. Er zijn geen hoeken waar je je aan stoot, wat in een kleine ruimte of met kinderen handig is. Een ronde tafel van 120 cm doorsnede is geschikt voor vier tot vijf personen, 140 cm voor zes. Boven de 150 cm wordt het midden lastig bereikbaar en zit je ver uit elkaar.
+          Een <strong>ronde tafel</strong> werkt prettig in een vierkante ruimte en bij vier tot zes personen: iedereen zit even ver van elkaar en je kijkt elkaar aan. Er zijn geen hoeken waar je je aan stoot, wat in een kleine ruimte of met kinderen handig is. Boven de 150 cm doorsnede wordt het midden lastig bereikbaar en zit je ver uit elkaar.
         </p>
+        <ContentTable
+          caption={`Richtlijn: doorsnede van een ronde tafel per aantal personen, met ${cmRange(G.tableClearanceCm)} ruimte rondom.`}
+          head={["Personen", "Doorsnede", "Vrije ruimte"]}
+          rows={[
+            ["2 - 3", "80 - 100 cm", "ca. 2,4 x 2,4 m"],
+            ["4", "100 - 110 cm", "ca. 2,6 x 2,6 m"],
+            ["4 - 5", "120 cm", "ca. 2,7 x 2,7 m"],
+            ["6", "140 - 150 cm", "ca. 3 x 3 m"],
+          ]}
+        />
         <p>
           Een <strong>ovale tafel</strong> combineert beide: de lengte van een rechthoek met de zachte vorm van een ronde tafel. Handig als je veel mensen wilt plaatsen in een ruimte waar je vaak langs de tafel loopt.
         </p>
@@ -107,9 +144,22 @@ export default function EettafelMaatKiezenPage() {
         </p>
       </ContentSection>
 
-      <ContentSection heading="Stoelen en tafelhoogte">
+      <ContentSection heading="Hoe hoog is een eettafel?">
         <p>
-          De standaard tafelhoogte is {cmRange(G.tableHeightCm)}. Daar horen stoelen bij met een zithoogte van {cmRange(G.chairSeatHeightCm)}, zodat er ongeveer 28 tot 30 cm overblijft tussen zitting en blad. Heeft de stoel armleuningen, controleer dan of die onder het blad passen; anders kun je de stoel niet aanschuiven en heb je meer loopruimte nodig. Bekijk de{" "}
+          De standaard hoogte van een eettafel is <strong>{cmRange(G.tableHeightCm)}</strong>, gemeten van de vloer tot de bovenkant van het blad. Daar horen stoelen bij met een zithoogte van {cmRange(G.chairSeatHeightCm)}, zodat er ongeveer 28 tot 30 cm overblijft tussen zitting en blad. Dat is genoeg om met je benen onder tafel te zitten en met je onderarmen ontspannen op het blad te eten.
+        </p>
+        <ContentTable
+          caption="Richtlijn: gangbare hoogtes aan de eettafel."
+          head={["Maat", "Gangbaar"]}
+          rows={[
+            ["Hoogte eettafel (vloer tot bovenkant blad)", cmRange(G.tableHeightCm)],
+            ["Zithoogte eetkamerstoel", cmRange(G.chairSeatHeightCm)],
+            ["Ruimte tussen zitting en bovenkant blad", "28 tot 30 cm"],
+            ["Armleuning", "lager dan de onderkant van het blad, om de stoel aan te schuiven"],
+          ]}
+        />
+        <p>
+          Heeft de stoel armleuningen, controleer dan of die onder het blad passen; anders kun je de stoel niet aanschuiven en heb je meer loopruimte nodig. Let ook op de dikte van het blad en een eventuele rand eronder: die bepalen hoeveel ruimte er overblijft voor je benen. De exacte hoogte staat bij de specificaties van elke tafel. Bekijk de{" "}
           <Link href={categoryUrl("eetkamerstoelen")} className={contentLinkClass}>
             eetkamerstoelen
           </Link>{" "}
