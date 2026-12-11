@@ -30,7 +30,19 @@ export function isMollieNotFound(err: unknown): boolean {
   return err instanceof MollieApiError && err.statusCode === 404;
 }
 
-export type CheckoutMethod = { id: string; description: string; image: string | null };
+export type CheckoutMethod = {
+  id: string;
+  description: string;
+  image: string | null;
+  /** Bedraggrenzen van Mollie voor deze methode (bv. in3 € 50–5.000); null = onbekend. */
+  minimum?: number | null;
+  maximum?: number | null;
+};
+
+const amountOf = (a: { value: string } | null | undefined): number | null => {
+  const n = a ? Number.parseFloat(a.value) : Number.NaN;
+  return Number.isFinite(n) ? n : null;
+};
 
 /**
  * Haalt de betaalmethoden op die daadwerkelijk in het Mollie-account aanstaan
@@ -54,6 +66,8 @@ export async function listEnabledMethods(
       description: m.description,
       // Zelf gehost kleuricoon (lib/payment-methods), niet van mollie.com.
       image: localPaymentIcon(m.id),
+      minimum: amountOf(m.minimumAmount),
+      maximum: amountOf(m.maximumAmount),
     }));
   } catch {
     return null;
@@ -67,6 +81,6 @@ export async function listEnabledMethods(
  */
 export const getFooterMethods = unstable_cache(
   async (): Promise<CheckoutMethod[]> => (await listEnabledMethods()) ?? [],
-  ["footer-payment-methods-v2"],
+  ["footer-payment-methods-v3"],
   { revalidate: 21600 },
 );

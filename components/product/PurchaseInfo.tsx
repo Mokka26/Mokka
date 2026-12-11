@@ -1,4 +1,5 @@
-import { Truck, Clock, ShieldCheck } from "lucide-react";
+import { Truck, Clock, ShieldCheck, Wallet } from "lucide-react";
+import { installmentOffer } from "@/lib/payment-methods";
 import { shippingInfo, shippingCostFor, warrantyYearsFor } from "@/lib/shipping-info";
 import { businessInfo, getPhoneLink } from "@/lib/business-info";
 import { formatPrice } from "@/components/ui/price";
@@ -25,6 +26,8 @@ export function PurchaseInfo({ price, stock, deliveryTime, category, mollieMetho
   const freeShipping = shippingCostFor(price) === 0;
   const inStock = stock > 0;
   const warrantyYears = warrantyYearsFor(category);
+  // Alleen als in3 in Mollie aanstaat en de prijs binnen de in3-grenzen valt.
+  const installment = installmentOffer(price, mollieMethods);
   const phoneLink = getPhoneLink();
   const phoneFormatted = businessInfo.contact.phoneFormatted;
   const rowClass = "flex items-start gap-3 text-[15px] leading-relaxed text-ink";
@@ -67,6 +70,14 @@ export function PurchaseInfo({ price, stock, deliveryTime, category, mollieMetho
             )}
           </span>
         </li>
+        {installment && (
+          <li className={rowClass}>
+            <Wallet className={iconClass} strokeWidth={1.5} aria-hidden="true" />
+            <span>
+              Of betaal in {installment.terms} termijnen van {formatPrice(installment.amount)} met in3, zonder rente.
+            </span>
+          </li>
+        )}
         {warrantyYears > 0 && (
           <li className={rowClass}>
             <ShieldCheck className={iconClass} strokeWidth={1.5} aria-hidden="true" />
