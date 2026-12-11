@@ -19,6 +19,14 @@ describe("lib/categories", () => {
     }
   });
 
+  it("heeft voor elke categorie een seoIntro zonder lege superlatieven", () => {
+    for (const c of CATEGORIES) {
+      expect(c.seoIntro).toBeDefined();
+      expect((c.seoIntro ?? "").length).toBeGreaterThan(200);
+      expect(c.seoIntro).not.toMatch(/\b(uniek|premium|beste|prachtig)\b/i);
+    }
+  });
+
   describe("dbCategoryToRouteSlug", () => {
     it("geeft de slug terug voor een bekende categorie", () => {
       expect(dbCategoryToRouteSlug("hoekbanken")).toBe("hoekbanken");

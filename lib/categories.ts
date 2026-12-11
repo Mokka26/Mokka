@@ -275,6 +275,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     group: "Stoelen",
     feedGroup: "Zitten",
     cardSubtitle: "In diverse kleuren.",
+    seoIntro: `Een poef is een extra zitplaats, een voetensteun of een plek voor een dienblad, en schuif je makkelijk weg als je hem niet nodig hebt. Kies de hoogte gelijk aan de zithoogte van je bank (${cmRange(G.sofaSeatHeightCm)}): dan zit je er op gelijke hoogte naast en ligt je been er recht op als voetensteun. Een ronde poef van 40 tot 60 cm doorsnede is handig in een kleine woonkamer; een grotere, rechthoekige poef kan voor de bank zelfs de plaats van een salontafel innemen. Houd ${SOFA_GAP} tussen bank en poef, net als bij een salontafel.`,
     metaDescription: `Poefs en zithockers als extra zitplaats of voetensteun bij de bank. Kies de hoogte gelijk aan de zithoogte van je bank (${cmRange(G.sofaSeatHeightCm)}). Prijzen incl. btw.`,
   },
 
@@ -525,6 +526,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     isUmbrella: false,
     group: "Slapen",
     guide: "bed-en-matras-kiezen",
+    seoIntro: `Een complete slaapkamer bestaat uit een bed, nachtkastjes en een kast in dezelfde stijl, zodat je niet zelf hoeft te combineren. Meet vooraf de kamer en teken de onderdelen uit: houd ${cmRange(G.bedClearanceCm)} loopruimte aan de vrije zijden van het bed en tel aan weerszijden 40 tot 60 cm op voor de nachtkastjes. Een bed van 160 x 200 cm met twee kastjes vraagt zo al snel een wand van 2,6 tot 2,8 m. Een kledingkast met draaideuren heeft 50 tot 60 cm vrije ruimte ervoor nodig; met schuifdeuren kan de kast dichter bij het bed staan. Welke onderdelen bij een set horen en wat de maten per onderdeel zijn, staat bij het product.`,
     metaDescription: `Complete slaapkamers met bed, nachtkastjes en kast in één stijl. Houd ${cmRange(G.bedClearanceCm)} loopruimte rond het bed; de maten per onderdeel staan bij het product.`,
   },
   {
@@ -534,6 +536,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     dbCategories: ["jeugdkamers"],
     isUmbrella: false,
     group: "Slapen",
+    seoIntro: `Een jeugdkamer combineert een bed, een kast en vaak een bureau in één stijl, voor een kamer die met je kind meegroeit. Kinderkamers zijn vaak klein, dus meet goed: een eenpersoonsbed van 90 x 200 cm met 60 cm loopruimte langs de lange zijde past in een kamer van ongeveer 2,2 m breed. Een bureau van 100 tot 120 cm breed en 50 tot 60 cm diep is genoeg om aan te werken; reken daarachter op ongeveer 80 cm om een stoel naar achteren te schuiven. Kies bij weinig ruimte een kast met schuifdeuren. Welke onderdelen in de set zitten en de maten per onderdeel staan bij het product.`,
     metaDescription: `Complete jeugdkamers voor kinderen en tieners: bed, kast en bureau in één stijl. De maten per onderdeel staan bij het product, zodat je weet of het past.`,
   },
 
@@ -597,6 +600,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     isUmbrella: false,
     parent: "kasten",
     group: "Opbergen",
+    seoIntro: `Een dressoir is een lage, brede kast voor de woon- of eetkamer, meestal 70 tot 90 cm hoog en 40 tot 50 cm diep. Achter de eettafel geeft het opbergruimte voor servies en tafellinnen; houd dan ${cmRange(G.walkwayCm)} tussen de tafelrand en het dressoir, zodat een deur of lade open kan terwijl er iemand zit. Een dressoir van 160 tot 200 cm breed past goed tegen een wand van 3 m, met ruimte ernaast voor een plant of lamp. Hang je er een spiegel of schilderij boven, laat dan 10 tot 20 cm tussen meubel en lijst. De maten en de indeling met deuren en lades staan bij de specificaties.`,
     metaDescription: `Dressoirs voor de woon- of eetkamer: lage kasten van 70 tot 90 cm hoog met deuren en lades. Laat 10 tot 20 cm ruimte tot een spiegel of lamp erboven.`,
   },
   {
@@ -633,6 +637,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     isUmbrella: false,
     parent: "kasten",
     group: "Opbergen",
+    seoIntro: `Een ladekast of commode heeft alleen lades en houdt kleding, linnengoed of spullen in de hal netjes uit het zicht. Een lage commode van 80 tot 90 cm hoog werkt ook als bergruimte met een blad voor een lamp of spiegel; een hoge, smalle ladekast past in een hoek waar weinig vloer is. Houd 50 tot 60 cm vrije ruimte voor de kast, zodat je de lades helemaal kunt opentrekken en ervoor kunt staan. In de slaapkamer combineert een ladekast goed met een kledingkast: hangruimte in de kast, truien en ondergoed in de lades. Het aantal lades en de binnenmaten staan bij de specificaties.`,
     metaDescription: `Ladekasten en commodes voor slaapkamer en hal. Reken op 50 tot 60 cm vrije ruimte voor de kast om de lades helemaal open te trekken. Prijzen incl. btw.`,
   },
   {
@@ -643,6 +648,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     isUmbrella: false,
     parent: "kasten",
     group: "Opbergen",
+    seoIntro: `Een kapstok kies je op de ruimte in je hal en het aantal jassen dat er dagelijks hangt. Een wandkapstok hang je op ongeveer 160 tot 170 cm hoogte, zodat lange jassen vrij hangen; een extra rij haken op 100 tot 120 cm is handig voor kinderen. Reken op ongeveer 15 tot 20 cm breedte per jas aan een haak. Een staande kapstok heeft geen boorgaten nodig, maar neemt een vloervlak van ongeveer 40 tot 50 cm doorsnede in. In een smalle hal houd je minstens 80 cm vrije doorgang naast de kapstok, ook als er jassen aan hangen.`,
     metaDescription: `Kapstokken en garderobes voor de hal, hangend en staand. Hang een wandkapstok op ongeveer 160 tot 170 cm hoogte, zodat lange jassen vrij hangen.`,
   },
   {
@@ -653,6 +659,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     isUmbrella: false,
     parent: "kasten",
     group: "Opbergen",
+    seoIntro: `Een schoenenkast houdt schoenen uit het zicht en de hal opgeruimd. Reken op ongeveer 25 cm breedte per paar: een kast van 100 cm breed biedt per plank of klep plaats aan vier paar. Een kast met kantelkleppen is vaak maar 20 tot 30 cm diep, omdat de schoenen schuin staan, en past daardoor ook in een smalle hal. Houd naast of voor de kast minstens 80 cm vrije doorgang, zodat je een klep kunt openen terwijl er iemand langs loopt. Hoge laarzen passen niet in elk vak; de binnenmaten staan bij de specificaties.`,
     metaDescription: `Schoenenkasten voor de hal: slanke kasten met klep of lades die schoenen uit het zicht houden. Reken op ongeveer 25 cm breedte per paar. Prijzen incl. btw.`,
   },
 
@@ -714,6 +721,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     isUmbrella: false,
     parent: "verlichting",
     group: "Verlichting & spiegels",
+    seoIntro: `Een vloerlamp geeft licht waar geen plafondpunt is: naast de bank, bij een leesstoel of in een donkere hoek. Om te lezen zet je de lamp naast of iets achter de stoel, zodat het licht van opzij over je schouder op het boek valt. Een lamp van 150 tot 180 cm hoog brengt het licht op ooghoogte als je staat; een booglamp reikt over de bank of salontafel zonder dat je een plafondpunt nodig hebt. Reken voor de voet op ongeveer 30 tot 40 cm vloerruimte. Kies warm licht van 2700 K; bij de specificaties staat welke fitting en welk maximaal wattage geldt.`,
     metaDescription: `Vloerlampen voor naast de bank of in een leeshoek. Een leeslamp schijnt van opzij over je schouder; een lamp van 150 tot 180 cm hoog geeft licht op ooghoogte.`,
   },
   {
@@ -724,6 +732,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     isUmbrella: false,
     parent: "verlichting",
     group: "Verlichting & spiegels",
+    seoIntro: `Een tafellamp geeft licht op ooghoogte en maakt een ruimte 's avonds rustiger dan alleen een plafondlamp. Op het nachtkastje kies je een lamp van 40 tot 60 cm hoog, zodat de onderkant van de kap ongeveer op ooghoogte zit als je rechtop in bed zit en je niet in de lichtbron kijkt. Op een dressoir of ladekast mag de lamp groter zijn, met een kap die niet breder is dan het blad diep is. Op een bureau zet je de lamp aan de kant tegenover je schrijfhand, zodat je hand geen schaduw geeft. Bij de specificaties staat welke fitting en welk maximaal wattage geldt.`,
     metaDescription: `Tafellampen voor op het dressoir, bureau of nachtkastje. Naast het bed kies je een lamp van 40 tot 60 cm hoog, zodat de kap boven ooghoogte zit als je ligt.`,
   },
   {
@@ -734,6 +743,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     isUmbrella: false,
     parent: "verlichting",
     group: "Verlichting & spiegels",
+    seoIntro: `Wandlampen geven licht zonder vloer- of tafelruimte in te nemen, wat handig is in een gang, naast het bed of langs een muur in de woonkamer. Hang een wandlamp op ongeveer 160 tot 170 cm hoogte, net boven ooghoogte, zodat je niet in de lichtbron kijkt. Naast het bed hang je een leeslamp zo dat het licht op je boek valt als je rechtop zit, meestal 30 tot 50 cm boven de bovenkant van het matras. In een gang werken meerdere lampen op gelijke afstand rustiger dan één felle lamp. Let op of de lamp een aansluitpunt in de muur nodig heeft of met een snoer en stekker werkt; dat staat bij de specificaties.`,
     metaDescription: `Wandlampen voor gang, slaapkamer en woonkamer. Hang een wandlamp op ongeveer 160 tot 170 cm hoogte, net boven ooghoogte, zodat je niet in de lichtbron kijkt.`,
   },
   {
