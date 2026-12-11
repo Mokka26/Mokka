@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
       headers: { ...PRIVATE_HEADERS, "Content-Type": "text/csv; charset=utf-8" },
     });
   } catch (error) {
-    captureError(error, { route: "api/ads/conversions" });
+    captureError(error, { route: "api/ads/conversions.csv" });
     return new NextResponse("Error", { status: 500, headers: PRIVATE_HEADERS });
   }
 }

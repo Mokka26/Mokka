@@ -90,7 +90,7 @@ die er alleen is na cookie-akkoord). Daarmee geven we betaalde orders die de
 browser niet meldde (bankapp op mobiel, adblocker, tabblad dicht) alsnog aan
 Google Ads.
 
-**Automatisch (ingericht):** `GET /api/ads/conversions` levert een CSV in het
+**Automatisch (ingericht):** `GET /api/ads/conversions.csv` levert een CSV in het
 sjabloon "Conversies van klikken" (`lib/ads-offline-conversions.ts`):
 betaalde orders (`paid`, `partially_refunded`) van de laatste 60 dagen met
 gclid; kolommen gclid, conversienaam `Aankoop (server)`, betaaltijd (UTC),
@@ -105,7 +105,7 @@ Inrichting in Google Ads:
 - De tag-actie **Purchase** op **secundair** (anders telt dezelfde verkoop
   dubbel: de tag en de upload zijn twee acties).
 - Doelen → Conversies → Uploads → Planningen → bron **HTTPS**, URL
-  `https://mokkahomeinteriors.nl/api/ads/conversions`, gebruikersnaam en
+  `https://mokkahomeinteriors.nl/api/ads/conversions.csv`, gebruikersnaam en
   wachtwoord = de twee variabelen, frequentie dagelijks.
 
 Handmatig (alleen als terugval):

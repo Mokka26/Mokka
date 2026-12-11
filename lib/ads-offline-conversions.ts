@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 // Offline-conversies voor Google Ads ("Conversies van klikken"), opgehaald door
 // een geplande upload in Google Ads (HTTPS + gebruikersnaam/wachtwoord).
-// Zie docs/tracking.md §3 en app/api/ads/conversions/route.ts.
+// Zie docs/tracking.md §3 en app/api/ads/conversions.csv/route.ts.
 //
 // Bewust minimaal: alleen gclid, tijdstip, bedrag en bestelnummer — geen
 // naam, e-mail of adres. Het bestelnummer is de Order ID waarmee Google
