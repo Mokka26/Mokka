@@ -95,7 +95,9 @@ intern). Op 2026-10-12: 367 items met GTIN, 1.030 met `identifier_exists = no`.
   (werkdagen; "x weken" × 5). `g:transit_time_label` = `snel-leverbaar`
   (≤ 5 werkdagen) of `langere-levertijd`; dat label moet in Merchant Center →
   Verzending aan een transit-tijd gekoppeld worden, anders wordt het genegeerd.
-- Geen `availability_date`.
+- `g:availability`: `in_stock`, of `backorder` + `g:availability_date` (vandaag
+  + maximale levertijd, werkdagen × 7/5) als de levertijd in weken is — dezelfde
+  regel als "Op bestelling" op de PDP (`isOnOrder` in components/ui/StockBadge).
 
 #### transit_time_label koppelen (eenmalig, handmatig in Merchant Center)
 
