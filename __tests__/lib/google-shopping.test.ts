@@ -9,6 +9,7 @@ import {
   parseHandlingDays,
   priceBucket,
   deliveryLabel,
+  feedAvailability,
   xmlEscape,
   stripHtml,
   type FeedProduct,
@@ -228,6 +229,28 @@ describe("lib/google-shopping", () => {
       expect(parseHandlingDays("4 tot 8 weken")).toEqual({ min: 20, max: 40 });
       expect(parseHandlingDays("Op aanvraag")).toBeNull();
       expect(parseHandlingDays(null)).toBeNull();
+    });
+
+    it("feedAvailability: levertijd in weken = backorder met datum, net als 'Op bestelling' op de PDP", () => {
+      const now = new Date("2026-12-12T10:00:00Z");
+      expect(feedAvailability("Binnen 5 werkdagen", now)).toEqual({ availability: "in_stock", availabilityDate: null });
+      expect(feedAvailability("2-3 werkdagen", now)).toEqual({ availability: "in_stock", availabilityDate: null });
+      expect(feedAvailability(null, now)).toEqual({ availability: "in_stock", availabilityDate: null });
+      // 8 weken = 40 werkdagen = 56 kalenderdagen
+      expect(feedAvailability("4 tot 8 weken", now)).toEqual({
+        availability: "backorder",
+        availabilityDate: "2027-02-06T00:00+0000",
+      });
+      // Geen getal → algemene backorder-levertijd uit shipping-info
+      expect(feedAvailability("Enkele weken", now).availability).toBe("backorder");
+    });
+
+    it("zet backorder + availability_date in het item bij een levertijd in weken", () => {
+      const [item] = buildItems({ ...table, deliveryTime: "4 tot 8 weken" });
+      expect(tag(item, "g:availability")).toBe("backorder");
+      expect(tag(item, "g:availability_date")).toMatch(/^\d{4}-\d{2}-\d{2}T00:00\+0000$/);
+      const [fast] = buildItems(table);
+      expect(tag(fast, "g:availability_date")).toBeNull();
     });
 
     it("priceBucket / deliveryLabel", () => {

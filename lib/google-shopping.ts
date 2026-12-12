@@ -12,6 +12,7 @@ import { businessInfo } from "@/lib/business-info";
 import { shippingInfo, shippingCostFor } from "@/lib/shipping-info";
 import { getCategory, productUrl } from "@/lib/categories";
 import { parseImages } from "@/lib/imageHelpers";
+import { isOnOrder } from "@/components/ui/StockBadge";
 import {
   formatDimensions,
   nameHasType,
@@ -162,6 +163,26 @@ export function deliveryLabel(handling: { min: number; max: number } | null): st
   return handling && handling.max <= FAST_DELIVERY_MAX_DAYS ? "snel-leverbaar" : "langere-levertijd";
 }
 
+/**
+ * Beschikbaarheid voor Merchant Center, met dezelfde regel als de PDP
+ * (StockBadge.isOnOrder): levertijd in weken = "Op bestelling" = `backorder`
+ * met een `availability_date` (vandaag + de maximale levertijd). Anders
+ * `in_stock`. Werkdagen → kalenderdagen: 5 werkdagen = 7 dagen. Zonder
+ * getal in de levertijd geldt de algemene backorder-levertijd uit
+ * lib/shipping-info. Datum in ISO 8601 (bv. 2027-02-06T00:00+0000).
+ */
+export function feedAvailability(
+  deliveryTime: string | null,
+  now: Date = new Date(),
+): { availability: "in_stock" | "backorder"; availabilityDate: string | null } {
+  if (!isOnOrder(deliveryTime)) return { availability: "in_stock", availabilityDate: null };
+  const handling = parseHandlingDays(deliveryTime) ?? parseHandlingDays(shippingInfo.deliveryTime.backorder);
+  if (!handling) return { availability: "in_stock", availabilityDate: null };
+  const calendarDays = Math.ceil((handling.max * 7) / 5);
+  const date = new Date(now.getTime() + calendarDays * 86400e3).toISOString().slice(0, 10);
+  return { availability: "backorder", availabilityDate: `${date}T00:00+0000` };
+}
+
 // Tekens die in XML 1.0 niet mogen voorkomen (C0-controls behalve tab/LF/CR,
 // losse surrogaten, U+FFFE/FFFF): Merchant Center weigert anders het hele
 // bestand. Ze komen voor in geplakte leveranciersteksten.
@@ -293,6 +314,7 @@ function buildItem(product: FeedProduct, offer: Offer): string {
   // Maatvariant: het label is de matrasmaat ("160 × 200") → "160 × 200 cm" in de titel.
   const dimensionLabel = offer.size ? `${offer.size} cm` : (formatDimensions(dims) ?? specs.Afmetingen ?? null);
   const handling = parseHandlingDays(product.deliveryTime);
+  const availability = feedAvailability(product.deliveryTime);
   const shippingCost = shippingCostFor(offer.price);
   const isNew = Date.now() - product.createdAt.getTime() < NEW_PRODUCT_DAYS * 86400e3;
 
@@ -321,7 +343,8 @@ function buildItem(product: FeedProduct, offer: Offer): string {
     tag("g:link", offer.link),
     tag("g:image_link", images[0]),
     ...images.slice(1, 1 + MAX_ADDITIONAL_IMAGES).map((url) => tag("g:additional_image_link", url)),
-    tag("g:availability", "in_stock"),
+    tag("g:availability", availability.availability),
+    availability.availabilityDate ? tag("g:availability_date", availability.availabilityDate) : "",
     tag("g:price", money(showReference && offer.listPrice !== null ? offer.listPrice : offer.price)),
     showReference ? tag("g:sale_price", money(offer.price)) : "",
     ...identifierParts,
