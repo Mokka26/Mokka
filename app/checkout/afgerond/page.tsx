@@ -107,6 +107,8 @@ export default async function CheckoutDonePage({
       : null;
 
   const phoneLink = getPhoneLink();
+  // Eerste betaalmethode uit business-info (iDEAL) als voorbeeld bij een mislukte betaling.
+  const altMethod = businessInfo.paymentMethods[0]?.name ?? null;
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-6 sm:px-10 lg:px-14 pt-32 pb-20">
@@ -209,7 +211,30 @@ export default async function CheckoutDonePage({
           </Link>
         </div>
 
-        {phoneLink && businessInfo.contact.phoneFormatted && (
+        {/* Mislukt/geannuleerd/verlopen: andere betaalmethode noemen (de checkout heeft
+            een keuze uit de Mollie-methoden) en het telefoonnummer prominent. */}
+        {copy.tone === "bad" && (
+          <div className="mt-8 border-t border-line pt-8 text-base leading-relaxed text-ink">
+            <p>
+              Bij opnieuw proberen kun je ook een andere betaalmethode kiezen
+              {altMethod ? <>, bijvoorbeeld {altMethod}</> : null}.
+            </p>
+            {phoneLink && businessInfo.contact.phoneFormatted && (
+              <p className="mt-4">
+                Lukt het niet? Bel ons op{" "}
+                <a
+                  href={phoneLink}
+                  className="inline-flex items-center min-h-11 font-medium underline underline-offset-4 whitespace-nowrap hover:text-accent-dark transition-colors"
+                >
+                  {businessInfo.contact.phoneFormatted}
+                </a>
+                , dan helpen we je verder.
+              </p>
+            )}
+          </div>
+        )}
+
+        {copy.tone !== "bad" && phoneLink && businessInfo.contact.phoneFormatted && (
           <p className="text-stone text-sm mt-10">
             Vragen? Bel ons op{" "}
             <a href={phoneLink} className="text-ink underline underline-offset-4">
