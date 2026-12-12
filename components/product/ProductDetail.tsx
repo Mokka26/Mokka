@@ -171,8 +171,11 @@ export default function ProductDetailClient({ product, relatedProducts, colorVar
   const priceOnRequest = activePrice <= 0 || !priced.ok;
   const canBuy = inStock && !priceOnRequest;
   const requestUrl = `/contact?product=${encodeURIComponent(product.slug)}&naam=${encodeURIComponent(product.name)}`;
-  // Hoekbanken: andere stof of hoekkant is vaak mogelijk → vraag het ons.
-  const variantQuestionUrl = product.category === "hoekbanken" ? `${requestUrl}&vraag=uitvoering` : null;
+  // Vraag-link onder de koopknop op elke PDP, met het product vooraf ingevuld in
+  // het contactformulier. Hoekbanken: andere stof of hoekkant is vaak mogelijk.
+  const isCornerSofa = product.category === "hoekbanken";
+  const questionUrl = `${requestUrl}&vraag=${isCornerSofa ? "uitvoering" : "product"}`;
+  const questionLabel = isCornerSofa ? "Andere stof of hoek links/rechts? Vraag het ons" : "Vraag over dit product";
   // Geen koopknop (prijs op aanvraag of tijdelijk uitverkocht) → een vraag i.p.v. een dode, grijze knop.
   const askInstead = priceOnRequest || !inStock;
   const askLabel = priceOnRequest ? "Vraag prijs en levertijd aan" : "Vraag naar levertijd";
@@ -417,12 +420,13 @@ export default function ProductDetailClient({ product, relatedProducts, colorVar
               </div>
             )}
 
-            {variantQuestionUrl && (
+            {/* Bij askInstead is de primaire knop al een vraag; dan geen tweede link. */}
+            {!askInstead && (
               <Link
-                href={variantQuestionUrl}
+                href={questionUrl}
                 className="inline-flex items-center self-start min-h-11 mb-2 text-base text-ink underline underline-offset-4 decoration-line-strong hover:text-accent-dark hover:decoration-accent-dark transition-colors"
               >
-                Andere stof of hoek links/rechts? Vraag het ons
+                {questionLabel}
               </Link>
             )}
 

@@ -5,7 +5,7 @@ import { shippingInfo, shippingCostFor, warrantyYearsFor } from "@/lib/shipping-
 import { businessInfo, getOpeningHoursCompact, getPhoneLink } from "@/lib/business-info";
 import { formatPrice } from "@/components/ui/price";
 import { MolliePaymentChips, PaymentIconRow } from "@/components/PaymentIcons";
-import { deliveryLine } from "@/components/product/deliveryTime";
+import { deliveryLine, lowercaseFirst } from "@/components/product/deliveryTime";
 import type { CheckoutMethod } from "@/lib/mollie";
 
 interface Props {
@@ -59,7 +59,10 @@ export function PurchaseInfo({ price, stock, deliveryTime, category, mollieMetho
           <Clock className={iconClass} strokeWidth={1.5} aria-hidden="true" />
           <span>
             {inStock ? (
-              <>{deliveryLine(deliveryTime)}.</>
+              <>
+                {deliveryLine(deliveryTime)}.
+                <span className="block text-graphite">Na betaling: {lowercaseFirst(shippingInfo.nextStepAfterPayment)}</span>
+              </>
             ) : (
               <>
                 Tijdelijk uitverkocht — bel ons

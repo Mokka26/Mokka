@@ -28,17 +28,24 @@ const NETWORK_FAILED = "Versturen is niet gelukt. Controleer je internetverbindi
 
 /**
  * Soort productvraag vanaf de PDP: `prijs` (prijs/levertijd aanvragen,
- * default) of `uitvoering` (`?vraag=uitvoering`: andere stof of hoek links/
- * rechts, link onder de koopknop bij hoekbanken).
+ * default), `uitvoering` (`?vraag=uitvoering`: andere stof of hoek links/
+ * rechts, link onder de koopknop bij hoekbanken) of `product`
+ * (`?vraag=product`: algemene vraag, link onder de koopknop op elke PDP).
  */
-type ProductQuestion = "prijs" | "uitvoering";
+type ProductQuestion = "prijs" | "uitvoering" | "product";
 
 function productQuestion(param: string | null): ProductQuestion {
-  return param === "uitvoering" ? "uitvoering" : "prijs";
+  if (param === "uitvoering" || param === "product") return param;
+  return "prijs";
 }
 
 function productSubject(label: string, kind: ProductQuestion = "prijs"): string {
-  const text = kind === "uitvoering" ? `Andere stof of hoek voor ${label}` : `Prijs en levertijd aanvragen voor ${label}`;
+  const text =
+    kind === "uitvoering"
+      ? `Andere stof of hoek voor ${label}`
+      : kind === "product"
+        ? `Vraag over ${label}`
+        : `Prijs en levertijd aanvragen voor ${label}`;
   return text.slice(0, SUBJECT_MAX);
 }
 
@@ -47,6 +54,7 @@ function productMessage(slug: string, name: string | null, kind: ProductQuestion
   if (kind === "uitvoering") {
     return `Ik wil graag weten of dit product ook in een andere stof of met de hoek links/rechts kan: ${product}\n\n`;
   }
+  if (kind === "product") return `Ik heb een vraag over: ${product}\n\n`;
   return `Ik wil graag de prijs en levertijd weten van: ${product}\n\n`;
 }
 
@@ -111,6 +119,7 @@ function validate(form: FormState): FieldErrors {
 export default function ContactForm() {
   // ?product=<slug> vanaf een productpagina → onderwerp en bericht voorvullen;
   // &vraag=uitvoering erbij (hoekbank-PDP) → vraag over andere stof/hoek;
+  // &vraag=product (overige PDP's) → algemene productvraag;
   // ?subject=showroom vanaf de showroompagina → "Showroomafspraak".
   const searchParams = useSearchParams();
   const productSlug = cleanSlug(searchParams.get("product"));
