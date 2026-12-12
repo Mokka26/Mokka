@@ -80,8 +80,10 @@ export type Category = {
   typeOrder?: ReadonlyArray<string>;
   /**
    * Optioneel: korte regel onder de productnaam op de PDP (niet op de kaart). Bv.
-   * banken → "In diverse uitvoeringen en kleuren.". Per categorie gezet
-   * zodat de tekst op één plek staat (geen hardcode in componenten).
+   * fauteuils → "In diverse kleuren.". Alleen zetten als die keuze op de PDP
+   * ook echt bestaat; per categorie zodat de tekst op één plek staat. Banken
+   * hebben er bewust geen (2026-12-12): de PDP biedt daar geen keuze uit
+   * uitvoeringen; hoekbanken krijgen onder de koopknop een vraaglink.
    */
   cardSubtitle?: string;
   /**
@@ -167,7 +169,6 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     group: "Banken",
     guide: "hoekbank-kiezen",
     typeOrder: ["hoekbanken", "bankstellen"],
-    cardSubtitle: "In diverse uitvoeringen en kleuren.",
     seoIntro: `Een bank kies je op de ruimte en op hoe je zit. Reken op ongeveer ${G.seatWidthCm} cm zitbreedte per persoon, houd ${G.sofaWalkwayCm} cm loopruimte langs de open zijden en ${SOFA_GAP} tussen bank en salontafel. Een hoekbank biedt de meeste zitplaatsen op dezelfde vloeroppervlakte; een bankstel van losse banken is flexibeler bij verhuizen of herinrichten. Meet vooraf je voordeur en trap: grote banken komen in losse delen en de maten per deel staan bij de specificaties.`,
     metaDescription: `Hoekbanken en bankstellen in stof en leer. Reken op ${G.seatWidthCm} cm zitbreedte per persoon en ${G.sofaWalkwayCm} cm loopruimte; de maten per deel staan bij elk product.`,
     faq: [
@@ -194,7 +195,6 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     parent: "banken",
     group: "Banken",
     guide: "hoekbank-kiezen",
-    cardSubtitle: "In diverse uitvoeringen en kleuren.",
     seoIntro: `Een hoekbank van 280 x 200 cm biedt plaats aan vier tot vijf personen en vraagt een woonkamer van minstens 4 x 4 m, met ${G.sofaWalkwayCm} cm loopruimte langs de open zijden en ${SOFA_GAP} tot de salontafel. Let bij het kiezen op de richting van de hoek (links of rechts, gezien vanaf de voorkant) en op de zitdiepte: ${cmRange(G.sofaSeatDepthCm)} is normaal, ${G.sofaLoungeDepthCm} cm of meer is bedoeld om half liggend te zitten. Meet ook je voordeur en trap: de losse delen zijn meestal 90 tot 100 cm diep.`,
     metaDescription: `Hoekbanken in L- en U-vorm, links of rechts. Een hoekbank van 280 x 200 cm biedt plaats aan 4 tot 5 personen en vraagt een kamer van minstens 4 x 4 m.`,
     faq: [
@@ -221,7 +221,6 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
     parent: "banken",
     group: "Banken",
     guide: "hoekbank-kiezen",
-    cardSubtitle: "In diverse uitvoeringen en kleuren.",
     seoIntro: `Een bankstel is een set van twee of drie losse banken in dezelfde stof: een 3+2 of 3+2+1 opstelling. Een driezitsbank is 200 tot 230 cm breed, een tweezits 150 tot 180 cm. Zet je ze in een hoek tegenover elkaar, reken dan op een woonkamer van minstens 4 x 4 m met ${G.sofaWalkwayCm} cm loopruimte tussen de banken en de salontafel. Een bankstel is flexibeler dan een hoekbank: je kunt de losse delen later anders neerzetten of verhuizen door een smalle deur.`,
     metaDescription: `Bankstellen in 3+2 en 3+2+1 opstelling, in stof of leer. Een driezits is 200 tot 230 cm breed; tegenover elkaar vragen de banken een kamer van minstens 4 x 4 m.`,
     faq: [

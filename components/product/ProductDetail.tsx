@@ -175,7 +175,7 @@ export default function ProductDetailClient({ product, relatedProducts, colorVar
   // het contactformulier. Hoekbanken: andere stof of hoekkant is vaak mogelijk.
   const isCornerSofa = product.category === "hoekbanken";
   const questionUrl = `${requestUrl}&vraag=${isCornerSofa ? "uitvoering" : "product"}`;
-  const questionLabel = isCornerSofa ? "Andere stof of hoek links/rechts? Vraag het ons" : "Vraag over dit product";
+  const questionLabel = isCornerSofa ? "Hoek links of rechts of een andere stof? Vraag het ons." : "Vraag over dit product";
   // Geen koopknop (prijs op aanvraag of tijdelijk uitverkocht) → een vraag i.p.v. een dode, grijze knop.
   const askInstead = priceOnRequest || !inStock;
   const askLabel = priceOnRequest ? "Vraag prijs en levertijd aan" : "Vraag naar levertijd";
