@@ -5,7 +5,9 @@ import CartItem, { cartDeliverySummary } from "@/components/CartItem";
 import { useCart, useCartSync } from "@/context/CartContext";
 import { shippingInfo, shippingCostFor } from "@/lib/shipping-info";
 import { formatPrice } from "@/components/ui/price";
-import { PaymentMethodChips } from "@/components/PaymentMethodsProvider";
+import { PaymentMethodChips, usePaymentMethods } from "@/components/PaymentMethodsProvider";
+import { installmentOffer } from "@/lib/payment-methods";
+import { businessInfo, getPhoneLink } from "@/lib/business-info";
 
 export default function CartPage() {
   const { items, totalPrice, totalItems } = useCart();
@@ -16,6 +18,10 @@ export default function CartPage() {
   const freeShipping = shipping === 0;
   const total = totalPrice + shipping;
   const remaining = Math.max(0, shippingInfo.freeShippingThreshold - totalPrice);
+  // Zelfde in3-regel als het PDP-koopblok: alleen als in3 in Mollie aanstaat en het totaal binnen de grenzen valt.
+  const installment = installmentOffer(total, usePaymentMethods());
+  const phoneLink = getPhoneLink();
+  const phoneFormatted = businessInfo.contact.phoneFormatted;
 
   return (
     <div className="max-w-page mx-auto px-6 sm:px-10 lg:px-14 pt-32 lg:pt-40 pb-28 lg:pb-40">
@@ -96,6 +102,23 @@ export default function CartPage() {
                 <ul className="mt-6 space-y-1.5 text-[14px] text-slate">
                   {/* Levertijd van de producten in de wagen, geen vaste standaardtekst. */}
                   <li>{cartDeliverySummary(items)}</li>
+                  {installment && (
+                    <li>
+                      Of betaal in {installment.terms} termijnen van {formatPrice(installment.amount)} met in3, zonder rente.
+                    </li>
+                  )}
+                  <li>{shippingInfo.returnCopyLong}</li>
+                  {phoneLink && phoneFormatted && (
+                    <li>
+                      Vragen? Bel{" "}
+                      <a
+                        href={phoneLink}
+                        className="inline-flex items-center min-h-11 text-ink underline underline-offset-4 whitespace-nowrap hover:text-accent-dark transition-colors"
+                      >
+                        {phoneFormatted}
+                      </a>
+                    </li>
+                  )}
                 </ul>
                 <PaymentMethodChips className="mt-6" />
                 <Link
