@@ -1,7 +1,8 @@
-import { Truck, Clock, ShieldCheck, Wallet } from "lucide-react";
+import Link from "next/link";
+import { Truck, Clock, ShieldCheck, Wallet, MapPin, Phone, RotateCcw } from "lucide-react";
 import { installmentOffer } from "@/lib/payment-methods";
 import { shippingInfo, shippingCostFor, warrantyYearsFor } from "@/lib/shipping-info";
-import { businessInfo, getPhoneLink } from "@/lib/business-info";
+import { businessInfo, getOpeningHoursCompact, getPhoneLink } from "@/lib/business-info";
 import { formatPrice } from "@/components/ui/price";
 import { MolliePaymentChips, PaymentIconRow } from "@/components/PaymentIcons";
 import { deliveryLine } from "@/components/product/deliveryTime";
@@ -18,9 +19,11 @@ interface Props {
 
 /**
  * Koopblok direct onder de koopknop: verzendkosten, levertijd, garantie en
- * betaalmethoden. Bewust zonder bedenktijd, telefoonnummer en showroom-regel
- * (op verzoek van de eigenaar, 2026-10-13); die staan in de footer en op
- * /retourneren. Alle waarden uit lib/shipping-info — nergens hardcoded.
+ * betaalmethoden, met daaronder rustig de showroom (adres + openingstijden),
+ * het telefoonnummer en de bedenktijd. Die drie stonden hier eerder bewust
+ * niet (eigenaar, 2026-10-13); dat is teruggedraaid (2026-12-12): ze helpen
+ * twijfelaars over de streep. Waarden uit lib/shipping-info en
+ * lib/business-info — nergens hardcoded.
  */
 export function PurchaseInfo({ price, stock, deliveryTime, category, mollieMethods = [] }: Props) {
   const freeShipping = shippingCostFor(price) === 0;
@@ -32,6 +35,9 @@ export function PurchaseInfo({ price, stock, deliveryTime, category, mollieMetho
   const phoneFormatted = businessInfo.contact.phoneFormatted;
   const rowClass = "flex items-start gap-3 text-[15px] leading-relaxed text-ink";
   const iconClass = "w-[18px] h-[18px] mt-[3px] shrink-0 text-accent";
+  const linkRowClass =
+    "flex items-start gap-3 min-h-11 py-2 text-[15px] leading-relaxed text-ink hover:text-accent-dark transition-colors";
+  const openingHours = getOpeningHoursCompact();
 
   return (
     <div className="border-t border-line pt-6 mt-2 mb-8">
@@ -90,6 +96,38 @@ export function PurchaseInfo({ price, stock, deliveryTime, category, mollieMetho
       ) : (
         <PaymentIconRow className="mt-5" />
       )}
+
+      {/* Ondergeschikt aan de koopknop: showroom, bellen, bedenktijd. Hele rij = link (≥44px). */}
+      <ul className="mt-5 border-t border-line pt-3">
+        <li>
+          <Link href="/showroom" className={linkRowClass}>
+            <MapPin className={iconClass} strokeWidth={1.5} aria-hidden="true" />
+            <span>
+              In het echt bekijken in onze showroom: {businessInfo.address.street}, {businessInfo.address.city}
+              {openingHours.length > 0 && (
+                <span className="block text-graphite">{openingHours.join(", ")}</span>
+              )}
+            </span>
+          </Link>
+        </li>
+        {phoneLink && phoneFormatted && (
+          <li>
+            <a href={phoneLink} className={linkRowClass}>
+              <Phone className={iconClass} strokeWidth={1.5} aria-hidden="true" />
+              <span>
+                Vragen? Bel <span className="underline underline-offset-4 whitespace-nowrap">{phoneFormatted}</span>
+                <span className="block text-graphite">Wil je dit model in de showroom zien? Bel dan even vooraf.</span>
+              </span>
+            </a>
+          </li>
+        )}
+        <li>
+          <Link href={businessInfo.legal.returnPolicyUrl} className={linkRowClass}>
+            <RotateCcw className={iconClass} strokeWidth={1.5} aria-hidden="true" />
+            <span>{shippingInfo.returnCopyLong}</span>
+          </Link>
+        </li>
+      </ul>
     </div>
   );
 }
