@@ -24,6 +24,9 @@ type OpeningHours = {
   sunday: string | null;
 };
 
+// Vestigingsplaats showroom: ook gebruikt in de tagline hieronder.
+const SHOWROOM_CITY = "Den Haag";
+
 export const businessInfo = {
   // Korte handelsnaam (gebruikt in UI, headings, brand)
   name: "Mokka Home",
@@ -31,14 +34,14 @@ export const businessInfo = {
   legalName: "Mokka Home Interior BV",
   // Canonieke site-URL — bron van waarheid voor metadataBase, sitemap, JSON-LD
   siteUrl: process.env.NEXT_PUBLIC_BASE_URL || "https://mokkahomeinteriors.nl",
-  // Statement-tagline (footer hero-tekst)
-  tagline: "Meubels met een ziel, geselecteerd voor het moderne thuis.",
+  // Tagline (footer, Organization-schema, feed-kanaal): wat we verkopen en waar.
+  tagline: `Banken, eettafels en bedden. Online bestellen of bekijken in onze showroom in ${SHOWROOM_CITY}.`,
 
   address: {
     // Showroom + KvK-adres
     street: "Dynamostraat 5",
     postalCode: "2525 KB",
-    city: "Den Haag",
+    city: SHOWROOM_CITY,
     country: "NL",
     countryName: "Nederland",
     // Coördinaten van Dynamostraat 5 volgens PDOK Locatieserver (BAG), opgevraagd 2026-12-11.

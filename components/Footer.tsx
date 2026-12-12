@@ -103,13 +103,7 @@ export default function Footer({
                 className="h-12 sm:h-14 w-auto mb-6 sm:mb-7 brightness-0 invert opacity-80"
               />
               <p className="font-serif text-2xl lg:text-3xl text-white/90 leading-snug max-w-md mb-6">
-                {tagline.split("ziel").length > 1 ? (
-                  <>
-                    {tagline.split("ziel")[0]}
-                    <span className="italic">ziel</span>
-                    {tagline.split("ziel")[1]}
-                  </>
-                ) : tagline}
+                {tagline}
               </p>
               <p className="flex items-center gap-3 text-sm text-white/75">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent-light" aria-hidden="true" />

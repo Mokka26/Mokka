@@ -21,6 +21,7 @@
  */
 
 import { CATEGORY_LABELS, type CategorySlug, categoryUrl, isCategorySlug } from "@/lib/category-routes";
+import { businessInfo } from "@/lib/business-info";
 
 export type { CategorySlug } from "@/lib/category-routes";
 export {
@@ -163,7 +164,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
   {
     slug: "banken",
     name: "banken",
-    intro: "De volledige bank-collectie — hoekbanken en bankstellen samen op één plek.",
+    intro: `Hoekbanken en bankstellen in stof, met de maten per deel bij elk product. Twijfel je over maat of stof? Kom proefzitten in onze showroom in ${businessInfo.address.city}.`,
     dbCategories: ["banken", "hoekbanken", "bankstellen"],
     isUmbrella: true,
     group: "Banken",
@@ -189,7 +190,7 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
   {
     slug: "hoekbanken",
     name: "hoekbanken",
-    intro: "De volledige collectie — losse banken, L- en U-vormige hoekbanken en lage loungebanken.",
+    intro: "L- en U-vormige hoekbanken. Bij elk model staan de totale maat en de maat per deel, zodat je ziet of hij in je kamer past.",
     dbCategories: ["hoekbanken"],
     isUmbrella: false,
     parent: "banken",
@@ -307,14 +308,14 @@ const CATEGORY_DEFS: ReadonlyArray<CategoryDef> = [
   {
     slug: "eettafels",
     name: "eettafels",
-    intro: "De plek waar dagen beginnen en eindigen. Eettafels in eik, marmer en steen.",
+    intro: `Eettafels rond, ovaal en rechthoekig, in mangohout, keramiek en marmerlook. Reken zo'n ${G.seatWidthCm} cm per persoon.`,
     dbCategories: ["eettafels"],
     isUmbrella: false,
     parent: "tafels",
     group: "Tafels",
     guide: "eettafel-maat-kiezen",
     seoIntro: `Een eettafel van 200 cm biedt plaats aan zes tot acht personen. Reken op ${TABLE_CLEAR} vrije ruimte rondom, zodat stoelen naar achteren kunnen; aan de kant van een looproute ${cmRange(G.walkwayCm)}. Een tafel van 200 x 100 cm vraagt zo een vrije ruimte van ongeveer 3,6 x 2,6 m. Voor vier personen volstaat 120 tot 140 cm, voor zes personen 160 tot 180 cm. Een ronde tafel van 120 cm doorsnede is geschikt voor vier tot vijf personen en past goed in een vierkante eetkamer. De standaard tafelhoogte is ${cmRange(G.tableHeightCm)}; kies daar een stoel bij met een zithoogte van ${cmRange(G.chairSeatHeightCm)}.`,
-    metaDescription: `Eettafels in eiken, marmer en keramiek, rond en rechthoekig. Reken ${G.seatWidthCm} cm per persoon: een tafel van 200 cm biedt plaats aan 6 tot 8 personen. Prijzen incl. btw.`,
+    metaDescription: `Eettafels in mangohout, keramiek en marmerlook, rond, ovaal en rechthoekig. Reken ${G.seatWidthCm} cm per persoon: aan 200 cm zitten 6 tot 8 personen. Prijzen incl. btw.`,
     faq: [
       {
         q: "Hoe groot moet mijn eettafel zijn?",

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowUpRight, MapPin, Phone, Clock } from "lucide-react";
 import {
   businessInfo,
@@ -92,18 +91,22 @@ export default function ShowroomSection() {
             </dl>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8">
-              <Link href="/contact" className="btn-primary text-sm">
-                Plan een bezoek
-              </Link>
+              {/* Langskomen kan zonder afspraak (zie /about); bellen vooraf alleen
+                  om te checken of een bepaald model er staat. */}
               <a
                 href={getMapsUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-link text-sm"
+                className="btn-primary text-sm"
               >
                 Routebeschrijving
                 <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden />
               </a>
+              {phoneLink && (
+                <a href={phoneLink} className="btn-link text-sm">
+                  Bel even vooraf
+                </a>
+              )}
             </div>
           </div>
         </div>
