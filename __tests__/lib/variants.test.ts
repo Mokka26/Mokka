@@ -4,6 +4,7 @@ import {
   distinctColors,
   distinctSizes,
   formatSizeList,
+  fromPriceCandidates,
   inStockFirst,
   onePerModel,
   primaryVariantSlugs,
@@ -153,5 +154,21 @@ describe("primaryVariantSlugs", () => {
       { slug: "los-product", colorGroup: null, sizeName: null, createdAt: "2026-01-01" },
     ];
     expect([...primaryVariantSlugs(rows)].sort()).toEqual(["los-product", "tafel-zwart-180", "tafel-zwart-200"]);
+  });
+});
+
+describe("fromPriceCandidates", () => {
+  it("neemt alleen varianten met voorraad mee voor de vanaf-prijs", () => {
+    const variants = [v("a-160", "160 cm", null, 499, 0), v("a-180", "180 cm", null, 599, 3), v("a-200", "200 cm", null, 699, 1)];
+    expect(Math.min(...fromPriceCandidates(variants))).toBe(599);
+  });
+
+  it("valt terug op alle geprijsde varianten als geen enkele voorraad heeft", () => {
+    const variants = [v("a-160", "160 cm", null, 499, 0), v("a-180", "180 cm", null, 599, 0), v("a-0", "200 cm", null, 0, 0)];
+    expect(fromPriceCandidates(variants).sort()).toEqual([499, 599]);
+  });
+
+  it("telt ontbrekende voorraad als op voorraad", () => {
+    expect(fromPriceCandidates([{ price: 300 }, { price: 200, stock: 0 }])).toEqual([300]);
   });
 });

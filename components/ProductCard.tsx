@@ -7,7 +7,7 @@ import { Price } from "@/components/ui/price";
 import { StockBadge } from "@/components/ui/StockBadge";
 import { deliveryLine } from "@/components/product/deliveryTime";
 import { DIMENSION_KEYS, findSpec, isNewProduct, parseSizeVariants, parseSpecs } from "@/components/product/specs";
-import { distinctColors, distinctSizes, formatSizeList, swatchBackground } from "@/lib/variants";
+import { distinctColors, distinctSizes, formatSizeList, fromPriceCandidates, swatchBackground } from "@/lib/variants";
 
 /**
  * Productkaart — server-vriendelijk (geen hooks, geen event handlers; hover
@@ -122,9 +122,9 @@ export default function ProductCard({ product, variants, priority = false, sizes
   const modelVariants = variants ?? [];
   const modelSizes = distinctSizes(modelVariants);
   const hasModelSizes = modelSizes.length > 1;
-  const modelPrices = modelVariants
-    .map((v) => v.price)
-    .filter((p): p is number => typeof p === "number" && p > 0);
+  // Alleen varianten met voorraad (terugval: alle), zie fromPriceCandidates.
+  const modelPrices = fromPriceCandidates(modelVariants);
+  const modelHasStock = modelVariants.some((v) => typeof v.price === "number" && v.price > 0 && (v.stock ?? 1) > 0);
   const hasModelPriceRange = modelPrices.length > 0 && Math.min(...modelPrices) !== Math.max(...modelPrices);
 
   // Maatvarianten binnen één product (bedden) of verschillende prijzen binnen
@@ -133,7 +133,9 @@ export default function ProductCard({ product, variants, priority = false, sizes
   const variantPrices = sizeVariants.map((v) => v.price).filter((p): p is number => typeof p === "number" && p > 0);
   const hasSizeVariants = sizeVariants.length > 0 || hasModelPriceRange;
   const allPrices = [...variantPrices, ...(hasModelPriceRange ? modelPrices : [])];
-  const displayPrice = hasSizeVariants && allPrices.length > 0 ? Math.min(product.price > 0 ? product.price : Infinity, ...allPrices) : product.price;
+  // Eigen prijs telt mee, behalve als dit product uitverkocht is en een andere variant van het model niet.
+  const ownPriceCounts = product.price > 0 && (!isOutOfStock || !modelHasStock);
+  const displayPrice = hasSizeVariants && allPrices.length > 0 ? Math.min(ownPriceCounts ? product.price : Infinity, ...allPrices) : product.price;
 
   // Badges: alleen bij feitelijke data (CLAUDE.md §11 — geen fake urgency).
   const isNew = isNewProduct(product.createdAt);

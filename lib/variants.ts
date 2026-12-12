@@ -177,6 +177,18 @@ export function onePerModel<T extends { colorGroup?: string | null; name?: strin
   });
 }
 
+/**
+ * Prijzen voor de "vanaf"-prijs op de productkaart: alleen varianten met
+ * voorraad, zodat "vanaf" niet de prijs van een uitverkochte maat/kleur is.
+ * Heeft geen enkele variant voorraad, dan alle geprijsde varianten.
+ * Ontbrekende voorraad telt als op voorraad (zoals StockBadge).
+ */
+export function fromPriceCandidates(variants: ReadonlyArray<{ price?: number; stock?: number }>): number[] {
+  const priced = variants.filter((v): v is { price: number; stock?: number } => typeof v.price === "number" && v.price > 0);
+  const available = priced.filter((v) => (v.stock ?? 1) > 0);
+  return (available.length > 0 ? available : priced).map((v) => v.price);
+}
+
 /** Stabiel: op voorraad eerst, uitverkocht achteraan (volgorde verder gelijk). */
 export function inStockFirst<T extends { stock?: number }>(products: ReadonlyArray<T>): T[] {
   const available = (p: T) => (p.stock ?? 1) > 0;
