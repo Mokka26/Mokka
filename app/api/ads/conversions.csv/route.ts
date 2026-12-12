@@ -6,6 +6,8 @@ import {
   OFFLINE_PAID_STATUSES,
   buildOfflineConversionsCsv,
   isAdsUploadAuthorized,
+  isSampleRowEnabled,
+  sampleOfflineOrder,
 } from "@/lib/ads-offline-conversions";
 
 // Geplande upload van Google Ads ("Conversies van klikken" via HTTPS):
@@ -42,7 +44,9 @@ export async function GET(req: NextRequest) {
       orderBy: { paidAt: "asc" },
     });
 
-    return new NextResponse(buildOfflineConversionsCsv(orders), {
+    const rows = isSampleRowEnabled() ? [...orders, sampleOfflineOrder()] : orders;
+
+    return new NextResponse(buildOfflineConversionsCsv(rows), {
       status: 200,
       headers: { ...PRIVATE_HEADERS, "Content-Type": "text/csv; charset=utf-8" },
     });

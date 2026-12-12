@@ -45,6 +45,28 @@ export function isAdsUploadAuthorized(
   return timingSafeEqual(digest(decoded), digest(`${user}:${password}`));
 }
 
+/**
+ * Tijdelijke voorbeeldrij, alleen bij ADS_UPLOAD_SAMPLE_ROW=1. Google Ads wil
+ * bij het instellen van de geplande upload minstens één datarij zien om de
+ * kolommen te herkennen. Het klik-ID is nep, dus Google wijst de rij bij een
+ * import af en telt er geen conversie voor. Na het instellen de variabele weer
+ * verwijderen.
+ */
+export function isSampleRowEnabled(
+  flag: string | undefined = process.env.ADS_UPLOAD_SAMPLE_ROW,
+): boolean {
+  return flag === "1";
+}
+
+export function sampleOfflineOrder(now: Date = new Date()): OfflineOrder {
+  return {
+    orderNumber: "TEST",
+    gclid: "TEST-mokka-voorbeeldrij",
+    paidAt: new Date(now.getTime() - 60 * 60 * 1000),
+    total: 1,
+  };
+}
+
 /** UTC-tijd in het Google-formaat `yyyy-MM-dd HH:mm:ss+0000`. */
 export function formatConversionTime(date: Date): string {
   const iso = date.toISOString(); // 2026-12-11T14:03:05.123Z

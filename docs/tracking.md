@@ -107,6 +107,11 @@ Inrichting in Google Ads:
 - Doelen → Conversies → Uploads → Planningen → bron **HTTPS**, URL
   `https://mokkahomeinteriors.nl/api/ads/conversions.csv`, gebruikersnaam en
   wachtwoord = de twee variabelen, frequentie dagelijks.
+- Google wil bij het instellen minstens één datarij zien. Zolang er nog geen
+  order met gclid is: tijdelijk `ADS_UPLOAD_SAMPLE_ROW=1` in Vercel (+ redeploy).
+  Dan staat er één voorbeeldrij in (`TEST-mokka-voorbeeldrij`, € 1,00, Order ID
+  `TEST`); Google wijst dat nep-klik-ID bij een import af, er telt niets mee.
+  Na het koppelen van de kolommen de variabele weer verwijderen (+ redeploy).
 
 Handmatig (alleen als terugval):
 
